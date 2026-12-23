@@ -1,0 +1,42 @@
+{
+  "description": "T72B1985 game profile. Pairs are normal KE/CE, other entries store physical game mm and material multipliers. Kontakt1 uses armor_config.json. Composite meshes are not in this table.",
+  "schema": 1,
+  "reference": "B3A 0.2.35-compat SkinPatchArmour, RingArmour, MeshPieceArmour, B3AExteriorArmor. Skirt, guard, wheel and variable track material follow the local GHPC T72M1 template. The guard value is rounded.",
+  "plates": {
+    "LowerFront": [55,70],
+    "HullLeft": [60,70],
+    "HullRight": [60,70],
+    "HullRear": [50,60],
+    "Floor": [20,25],
+    "HullRoof": [30,40],
+    "DriverHatch": [60,75],
+    "EngineDeck": [20,25],
+    "TurretLeft": [55,65],
+    "TurretRight": [55,65],
+    "TurretRear": [80,100],
+    "TurretRoof": [30,40],
+    "Cupola": [40,50],
+    "Loader": [40,50],
+    "RoofCover": [20,25],
+    "Ring": [40,50],
+    "Mantlet": [250,300],
+    "Log": [10,15],
+    "Blade": [20,20],
+    "Skirt": [0.8,0.8],
+    "Fender": [4.25,4.25],
+    "Wheel": [50,50]
+  },
+  "materials": {
+    "Structural steel": [0.6,0.7],
+    "Gun steel": [0.9,0.9],
+    "tracks": [0.2,0.4]
+  },
+  "variable": {"Track":{"fallback":25,"material":"tracks"}},
+  "physical": {
+    "Barrel": {"mm":25,"material":"Gun steel"},
+    "Casing": {"mm":5,"material":"Structural steel"},
+    "TurretBox": {"mm":5,"material":"Structural steel"},
+    "HullBox": {"mm":3,"material":"Structural steel"},
+    "Tin": {"mm":2,"material":"Structural steel"}
+  }
+}

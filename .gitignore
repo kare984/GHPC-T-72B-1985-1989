@@ -1,0 +1,17 @@
+*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/README.zh-CN.md
+!/CHANGELOG.md
+!/build.ps1
+!/Runtime/
+!/Runtime/*.cs
+!/Runtime/*.bytes
+!/Runtime/*.png
+!/Runtime/*.json
+/Runtime/armor_user_overrides.json
+!/docs/
+!/docs/images/
+!/docs/images/*.png
+!/docs/*.md

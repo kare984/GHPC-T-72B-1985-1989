@@ -1,0 +1,188 @@
+{
+  "source": "T-72B 1985，1989 复合装甲组内构.blend",
+  "groups": [
+    {
+      "collection": "车体复合装甲 1",
+      "group": "Hull",
+      "files": [
+        "composite_000.bytes"
+      ],
+      "swatch": "398A96"
+    },
+    {
+      "collection": "车体复合装甲 2",
+      "group": "Hull",
+      "files": [
+        "composite_008.bytes"
+      ],
+      "swatch": "E1A458"
+    },
+    {
+      "collection": "车体复合装甲 3",
+      "group": "Hull",
+      "files": [
+        "composite_001.bytes"
+      ],
+      "swatch": "67B9BB"
+    },
+    {
+      "collection": "车体复合装甲 4",
+      "group": "Hull",
+      "files": [
+        "composite_004.bytes"
+      ],
+      "swatch": "426682"
+    },
+    {
+      "collection": "车体复合装甲 5",
+      "group": "Hull",
+      "files": [
+        "composite_009.bytes"
+      ],
+      "swatch": "CF7652"
+    },
+    {
+      "collection": "车体复合装甲 6",
+      "group": "Hull",
+      "files": [
+        "composite_003.bytes"
+      ],
+      "swatch": "74ADB5"
+    },
+    {
+      "collection": "车体复合装甲 7",
+      "group": "Hull",
+      "files": [
+        "composite_005.bytes"
+      ],
+      "swatch": "E6B762"
+    },
+    {
+      "collection": "车体复合装甲 8",
+      "group": "Hull",
+      "files": [
+        "composite_002.bytes"
+      ],
+      "swatch": "4D7490"
+    },
+    {
+      "collection": "车体复合装甲 9",
+      "group": "Hull",
+      "files": [
+        "composite_006.bytes"
+      ],
+      "swatch": "D9825F"
+    },
+    {
+      "collection": "车体复合装甲 10",
+      "group": "Hull",
+      "files": [
+        "composite_007.bytes"
+      ],
+      "swatch": "5CB9AB"
+    },
+    {
+      "collection": "轮盘装弹机护板",
+      "group": "Hull",
+      "files": [
+        "composite_010.bytes"
+      ],
+      "swatch": "9C839D"
+    },
+    {
+      "collection": "炮塔复合装甲 1",
+      "group": "Turret",
+      "files": [
+        "composite_013.bytes",
+        "composite_015.bytes",
+        "composite_017.bytes",
+        "composite_019.bytes",
+        "composite_021.bytes",
+        "composite_023.bytes",
+        "composite_025.bytes",
+        "composite_027.bytes",
+        "composite_029.bytes",
+        "composite_031.bytes",
+        "composite_033.bytes",
+        "composite_035.bytes",
+        "composite_037.bytes",
+        "composite_039.bytes",
+        "composite_041.bytes",
+        "composite_044.bytes",
+        "composite_045.bytes",
+        "composite_047.bytes",
+        "composite_049.bytes",
+        "composite_051.bytes",
+        "composite_053.bytes",
+        "composite_055.bytes",
+        "composite_057.bytes",
+        "composite_059.bytes",
+        "composite_061.bytes",
+        "composite_063.bytes",
+        "composite_065.bytes",
+        "composite_067.bytes",
+        "composite_069.bytes",
+        "composite_071.bytes",
+        "composite_073.bytes",
+        "composite_074.bytes"
+      ],
+      "swatch": "E3A05C"
+    },
+    {
+      "collection": "炮塔复合装甲 2",
+      "group": "Turret",
+      "files": [
+        "composite_012.bytes"
+      ],
+      "swatch": "417F94"
+    },
+    {
+      "collection": "炮塔复合装甲 3",
+      "group": "Turret",
+      "files": [
+        "composite_011.bytes",
+        "composite_014.bytes",
+        "composite_016.bytes",
+        "composite_018.bytes",
+        "composite_020.bytes",
+        "composite_022.bytes",
+        "composite_024.bytes",
+        "composite_026.bytes",
+        "composite_028.bytes",
+        "composite_030.bytes",
+        "composite_032.bytes",
+        "composite_034.bytes",
+        "composite_036.bytes",
+        "composite_038.bytes",
+        "composite_040.bytes",
+        "composite_042.bytes",
+        "composite_043.bytes",
+        "composite_046.bytes",
+        "composite_048.bytes",
+        "composite_050.bytes",
+        "composite_052.bytes",
+        "composite_054.bytes",
+        "composite_056.bytes",
+        "composite_058.bytes",
+        "composite_060.bytes",
+        "composite_062.bytes",
+        "composite_064.bytes",
+        "composite_066.bytes",
+        "composite_068.bytes",
+        "composite_070.bytes",
+        "composite_072.bytes",
+        "composite_075.bytes"
+      ],
+      "swatch": "76C8BD"
+    },
+    {
+      "collection": "炮塔复合装甲",
+      "group": "Turret",
+      "files": [
+        "composite_076.bytes",
+        "composite_077.bytes"
+      ],
+      "swatch": "687A98"
+    }
+  ]
+}

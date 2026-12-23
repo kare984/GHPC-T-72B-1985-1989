@@ -1,0 +1,87 @@
+# T-72B 1985 / 1989 for Gunner, HEAT, PC!
+
+[简体中文](README.zh-CN.md) · [Download v0.2.2 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.2/T-72B-1985-1989-0.2.2-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+
+Choose either T-72B in the vehicle showcase or the mission customizer, or put both in the same platoon. The 1985 carries rows of Kontakt-1 blocks. The 1989 has the wedge-shaped Kontakt-5 array. Each vehicle tracks its own rounds, smoke grenades and internal damage.
+
+[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-summer-4k.png)
+
+*1989 on the left, 1985 on the right. Select any screenshot for the original 3840 × 2160 PNG.*
+
+## Installation and upgrades
+
+Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1`.
+
+1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC. Start the game once and close it.
+2. Download [T-72B-1985-1989-0.2.2-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.2/T-72B-1985-1989-0.2.2-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
+3. Start GHPC and look for **T-72B 1985** and **T-72B 1989**. Keep the historical `T72B1985` filename and folder name. Both years use them.
+
+```text
+Bin/
+├── GHPC.exe
+└── Mods/
+    ├── T72B1985.dll
+    └── T72B1985/
+        ├── mesh_manifest.json
+        ├── 1989/
+        └── …
+```
+
+To uninstall, close GHPC and remove only the DLL and matching folder shown above. [T-72B3A](https://github.com/kare984/GHPC-T72B3A) and [GHPC Mod Bridge](https://github.com/kare984/GHPC-Mod-Bridge) are optional, separate downloads.
+
+## Mission vehicles and ammunition
+
+Open **T-72B 1985/1989** settings at the top right of the main menu. Save your choices before spawning a new vehicle.
+
+- The replacement menu has a column for each year. It covers KPz T-72, T-72 LEM, T-72 LEM mod, T-72 ÜV1 and T-72 ÜV2. The mod leaves T-72M and T-72M1 alone.
+- Both columns default to 100% on a fresh install. A platoon of three eligible vehicles then gets one of each year and a random third. A single vehicle has equal odds of either year. Set all chances to zero and save to keep the original lineup.
+- Both variants share the same loadout settings. A full load holds up to 22 ready rounds including the chamber, plus 23 in reserve. A custom load allows 0–45 rounds. Press `Q` to choose ammunition or replenish an empty carousel from reserve stowage.
+
+| Type | Default load | Other choices |
+| --- | --- | --- |
+| APFSDS | 22 × 3BM42 | 3BM32, 3BM26, 3BM22 |
+| HEAT | 8 × 3BK18M | 3BK21B, 3BK25, 3BK29 |
+| HE | 11 × 3OF26 | — |
+| Missile | 4 × 9M119 | 9M120, 9M119M |
+
+### 1985 · Kontakt-1
+
+[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-1985-4k.png)
+
+### 1989 · Kontakt-5
+
+[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-1989-4k.png)
+
+## Controls
+
+| Default control | In game |
+| --- | --- |
+| `F`, then `Shift` | Cycle the main gun, coaxial PKT and roof NSVT, then open the selected sight. |
+| `C` with the main gun selected | Use the framed gunner's periscope. Both years have the 1A40 sight and night vision. Neither has thermal imaging. |
+| Smooth Aim with the NSVT selected | In commander or third-person view, hold the right mouse button and move the mouse. Release to look around. You can leave the unstabilized mount facing aft to clear your view. `Shift` opens the K-10T. The NSVT has a 50-round belt and 500 in reserve. |
+| Toggle Illumination and Convoy Lights | Use the first for the gun-linked IR searchlight in night vision and the second for the convoy lamps. |
+| Smoke | Fire four of the eight 3D6 grenades. Fired tubes stay empty. |
+
+## Seasonal camouflage
+
+[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-winter-4k.png)
+
+Winter whitewash leaves the base paint visible. The net panels follow each hull and turret, with cutouts for the hatches, ejection port and left rear exhaust. They hide in X-ray view.
+
+After the first launch, find `["T-72B 1985-1989"]` in `Bin/UserData/MelonPreferences.cfg`. Close the game before editing. `Summer Camouflage Net`, `Winter Camouflage Net` and `Winter Paint` each default to `true`. Switching off winter paint keeps the snow material fix. Existing settings take priority on upgrades. Missing ammunition settings can carry over from the older 1985 section.
+
+## Building from source
+
+Install the .NET 8 SDK. From the repository root, run this command in PowerShell with your GHPC folder.
+
+```powershell
+.\build.ps1 -Bin "D:\Games\Gunner HEAT PC\Bin"
+```
+
+The script uses GHPC and MelonLoader assemblies from your installation. You can also set `GHPC_BIN`. Install the matching full release for external runtime assets, then copy `Staging/T72B1985.dll` to `Bin/Mods`. GitHub source archives contain the build inputs only.
+
+## Credits and feedback
+
+KARE created this unofficial player mod for GHPC. The rebuilt vehicle models use vehicles from Gaijin's *War Thunder* as visual references. All game and third-party material belongs to its respective owners.
+
+When [reporting a problem](https://github.com/kare984/GHPC-T-72B-1985-1989/issues), include the game and mod versions, mission, vehicle year and steps to reproduce it. For rendering issues, include weather, camera view and anti-aliasing settings. Remove personal paths and names from log excerpts.

@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace T72B1985Mod
 {
-    // Keep one sight line for the selected 1985 gun, TPN/1A40 and rangefinder.
+    // Keep one sight line for the selected gun on either T-72B, TPN/1A40 and rangefinder.
     // GHPC still slews the actual mounts, animates recoil and spawns every round.
     internal sealed class GunnerView
     {
@@ -26,6 +26,13 @@ namespace T72B1985Mod
         CameraSlot pupil;
         WeaponSystem weapon;
         bool priorExclusion, priorSuper;
+        // Use the game's own traverse history, successful lase and Dump Lead.
+        // The T-72 donor starts with tracking engaged but no rate sampling.
+        static readonly AccessTools.FieldRef<FireControlSystem, bool> tracking = LeadField("_trackingEnabled");
+        static readonly AccessTools.FieldRef<FireControlSystem, bool> horizontal = LeadField("_horizontalLeadOnly");
+        bool wasTracking, wasHorizontal, wasRecording, wasDynamic, wasLeading, wasInertial;
+        bool trackingSession;
+        AmmoType trackedAmmo;
         Transform originalLaser, originalGate;
         readonly Transform rangefinder;
         OpticSetup daytime, nighttime;
@@ -58,9 +65,31 @@ namespace T72B1985Mod
             }
         }
 
+        static AccessTools.FieldRef<FireControlSystem, bool> LeadField(string name)
+        {
+            var field = AccessTools.Field(typeof(FireControlSystem), name);
+            return field?.FieldType == typeof(bool) ? AccessTools.FieldRefAccess<FireControlSystem, bool>(field) : null;
+        }
+
         internal static void Install(HarmonyLib.Harmony harmony)
         {
             harmony.Patch(AccessTools.Method(typeof(FireControlSystem), "CompensatedWeaponVector", new[] { typeof(bool) }), postfix: new HarmonyMethod(typeof(GunnerView), nameof(CorrectVector)));
+            harmony.Patch(AccessTools.Method(typeof(FireControlSystem), nameof(FireControlSystem.NotifyManualRangeAdjust)),
+                postfix: new HarmonyMethod(typeof(GunnerView), nameof(ManualRange)));
+            var sample = AccessTools.Method(typeof(FireControlSystem), "doTrackingUpdate", System.Type.EmptyTypes);
+            if (sample != null)
+                harmony.Patch(sample, prefix: new HarmonyMethod(typeof(GunnerView), nameof(CanSample)));
+        }
+
+        // Unity still calls LateUpdate on pause. A zero-length sample never
+        // ages out while paused and can leave an invalid rate on the next lase.
+        static bool CanSample(FireControlSystem __instance)
+        {
+            var view = active;
+            if (view == null || !view.trackingSession || !object.ReferenceEquals(view.fcs, __instance))
+                return true;
+            float dt = Time.deltaTime;
+            return dt > 0f && dt < __instance.TraverseBufferSeconds;
         }
 
         internal GunnerView(Vehicle owner, CameraSlot day, FireControlSystem fcs, WeaponSystem gun, WeaponSystem pkt)
@@ -121,7 +150,7 @@ namespace T72B1985Mod
         }
 
         // Only override the native return value for the current player's own
-        // 1985 shared FCS. The stock vector uses weapon zero for every muzzle.
+        // shared T-72B FCS. The stock vector uses weapon zero for every muzzle.
         static void CorrectVector(FireControlSystem __instance, bool __0, ref Vector3 __result)
         {
             var view = active;
@@ -157,6 +186,83 @@ namespace T72B1985Mod
             rangefinder.SetPositionAndRotation(t.position, t.rotation);
         }
 
+        // The two models share their 1A40 / PKT controller with the game.
+        // Leave its range, time window, target selection and input handling intact.
+        void BeginTracking()
+        {
+            if (tracking == null || horizontal == null)
+                return;
+
+            wasTracking = tracking(fcs);
+            wasHorizontal = horizontal(fcs);
+            wasRecording = fcs.RecordTraverseRateBuffer;
+            wasDynamic = fcs.DynamicLead;
+            wasLeading = fcs.SuperleadWeapon;
+            wasInertial = fcs.InertialCompensation;
+            trackingSession = true;
+            horizontal(fcs) = true;
+            fcs.DynamicLead = true;
+            fcs.InertialCompensation = false;
+            ClearTracking();
+        }
+
+        void ClearTracking()
+        {
+            // DumpLead() also toggles Delta-D. Keep that action for the player.
+            tracking(fcs) = false;
+            fcs.ZeroOutLead();
+            fcs.SuperleadWeapon = false;
+        }
+
+        static void ManualRange(FireControlSystem __instance)
+        {
+            var view = active;
+            if (view != null && view.trackingSession && view.fcs == __instance)
+                view.ClearTracking();
+        }
+
+        bool UpdateTracking(WeaponSystem selected, bool compensate)
+        {
+            if (!trackingSession)
+                return false;
+
+            var ammo = selected.CurrentAmmoType;
+            bool eligible = compensate && !fcs.IsInManualMode && ammo != null &&
+                ammo.Guidance == AmmoType.GuidanceType.Unguided && !ammo.NoLeadCompensation;
+            bool reset = trackedAmmo != ammo || fcs.RecordTraverseRateBuffer != eligible;
+            if (reset)
+            {
+                trackedAmmo = ammo;
+                fcs.RecordTraverseRateBuffer = eligible;
+                ClearTracking();
+            }
+
+            // GHPC engages on a successful lase, and disengages on Dump Lead.
+            // A stored range by itself must not re-enable automatic lead.
+            // The short-range sight alignment below 20 m is independent of
+            // GHPC's range validity. Keep tracking at any accepted distance.
+            bool lead = eligible && !fcs.RangeInvalid && fcs.CurrentRange > 0f && tracking(fcs);
+            if (lead == fcs.SuperleadWeapon)
+                return reset;
+            fcs.SuperleadWeapon = lead;
+            return true;
+        }
+
+        void EndTracking()
+        {
+            if (!trackingSession)
+                return;
+            trackingSession = false;
+            trackedAmmo = null;
+            fcs.ZeroOutLead();
+            fcs.SuperleadWeapon = wasLeading;
+            fcs.DynamicLead = wasDynamic;
+            fcs.RecordTraverseRateBuffer = wasRecording;
+            fcs.InertialCompensation = wasInertial;
+            horizontal(fcs) = wasHorizontal;
+            tracking(fcs) = wasTracking;
+        }
+
         internal void Step()
         {
             var input = PlayerInput.Instance;
@@ -177,6 +283,7 @@ namespace T72B1985Mod
                 active?.Suspend();
                 active = this;
                 priorSuper = fcs.SuperelevateWeapon;
+                BeginTracking();
                 originalLaser = fcs.LaserOrigin;
                 originalGate = fcs.FireGateOverrideTransform;
                 if (coax != null)
@@ -226,6 +333,7 @@ namespace T72B1985Mod
                 changed = true;
             }
 
+            changed |= UpdateTracking(next, compensate);
             if (fcs.CurrentWeaponSystem != next)
                 fcs.SetWeaponSystem(next);
             else if (changed && compensate)
@@ -249,6 +357,7 @@ namespace T72B1985Mod
             tpnMarks = null;
             if (!fcs)
                 return;
+            EndTracking();
             fcs.LaserFired -= AlignLaser;
             if (fcs.LaserOrigin == rangefinder)
                 fcs.LaserOrigin = originalLaser;

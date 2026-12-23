@@ -10,6 +10,8 @@ Choose either T-72B in the vehicle showcase or the mission customizer, or put bo
 
 ## Installation and upgrades
 
+**The v0.2.2 download has been revised.** Both T-72Bs now update horizontal lead as you keep tracking after a successful laser range reading. This works with the main gun and coaxial PKT. If the SHA-256 of your ZIP starts with `cf540749`, download the full ZIP again. Existing settings carry over.
+
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC. Start the game once and close it.
@@ -57,6 +59,7 @@ Open **T-72B 1985/1989** settings at the top right of the main menu. Save your c
 | Default control | In game |
 | --- | --- |
 | `F`, then `Shift` | Cycle the main gun, coaxial PKT and roof NSVT, then open the selected sight. |
+| Laser rangefinder and tracking | With stabilization on, lase and keep following the target using the main gun or coaxial PKT. GHPC updates horizontal lead as you traverse. Lase again after using Dump Lead, changing the range manually or switching weapons. Guided rounds and the roof NSVT are excluded. |
 | `C` with the main gun selected | Use the framed gunner's periscope. Both years have the 1A40 sight and night vision. Neither has thermal imaging. |
 | Smooth Aim with the NSVT selected | In commander or third-person view, hold the right mouse button and move the mouse. Release to look around. You can leave the unstabilized mount facing aft to clear your view. `Shift` opens the K-10T. The NSVT has a 50-round belt and 500 in reserve. |
 | Toggle Illumination and Convoy Lights | Use the first for the gun-linked IR searchlight in night vision and the second for the convoy lamps. |

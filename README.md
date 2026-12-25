@@ -1,21 +1,23 @@
 # T-72B 1985 / 1989 for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.2 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.2/T-72B-1985-1989-0.2.2-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.3 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.3/T-72B-1985-1989-0.2.3-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
 
 Choose either T-72B in the vehicle showcase or the mission customizer, or put both in the same platoon. The 1985 carries rows of Kontakt-1 blocks. The 1989 has the wedge-shaped Kontakt-5 array. Each vehicle tracks its own rounds, smoke grenades and internal damage.
 
-[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-summer-4k.png)
+[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-summer-4k.png)
 
-*1989 on the left, 1985 on the right. Select any screenshot for the original 3840 × 2160 PNG.*
+*1989 on the left, 1985 on the right. Select the photo above for the original 3840 × 2160 PNG.*
 
 ## Installation and upgrades
 
-**The v0.2.2 download has been revised.** Both T-72Bs now update horizontal lead as you keep tracking after a successful laser range reading. This works with the main gun and coaxial PKT. If the SHA-256 of your ZIP starts with `cf540749`, download the full ZIP again. Existing settings carry over.
+Both T-72Bs show the edges of their composite armour in X-ray view while the inner layers remain translucent. The colours of Kontakt-1 and Kontakt-5 and the protection values are unchanged.
+
+The two vehicles now use the configuration file for loadouts and replacement chances. The main menu panel has been removed. In-mission ammunition selection and replenishment are still available.
 
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC. Start the game once and close it.
-2. Download [T-72B-1985-1989-0.2.2-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.2/T-72B-1985-1989-0.2.2-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
+2. Download [T-72B-1985-1989-0.2.3-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.3/T-72B-1985-1989-0.2.3-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
 3. Start GHPC and look for **T-72B 1985** and **T-72B 1989**. Keep the historical `T72B1985` filename and folder name. Both years use them.
 
 ```text
@@ -33,10 +35,10 @@ To uninstall, close GHPC and remove only the DLL and matching folder shown above
 
 ## Mission vehicles and ammunition
 
-Open **T-72B 1985/1989** settings at the top right of the main menu. Save your choices before spawning a new vehicle.
+Launch GHPC once, close it and edit `["T-72B 1985-1989"]` in `Bin/UserData/MelonPreferences.cfg`. Set `"Ammo Mode"` to `"preset"` or `"custom"`. Changes apply to newly spawned vehicles.
 
-- The replacement menu has a column for each year. It covers KPz T-72, T-72 LEM, T-72 LEM mod, T-72 ÜV1 and T-72 ÜV2. The mod leaves T-72M and T-72M1 alone.
-- Both columns default to 100% on a fresh install. A platoon of three eligible vehicles then gets one of each year and a random third. A single vehicle has equal odds of either year. Set all chances to zero and save to keep the original lineup.
+- Set separate replacement chances for each year. Eligible vehicles include KPz T-72, T-72 LEM, T-72 LEM mod, T-72 ÜV1 and T-72 ÜV2. The mod leaves T-72M and T-72M1 alone.
+- All replacement chances default to 100% on a fresh install. A platoon of three eligible vehicles then gets one of each year and a random third. A single vehicle has equal odds of either year. Set all chances to zero and save to keep the original lineup.
 - Both variants share the same loadout settings. A full load holds up to 22 ready rounds including the chamber, plus 23 in reserve. A custom load allows 0–45 rounds. Press `Q` to choose ammunition or replenish an empty carousel from reserve stowage.
 
 | Type | Default load | Other choices |
@@ -48,11 +50,17 @@ Open **T-72B 1985/1989** settings at the top right of the main menu. Save your c
 
 ### 1985 · Kontakt-1
 
-[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-1985-4k.png)
+[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-1985-4k.png)
 
 ### 1989 · Kontakt-5
 
-[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-1989-4k.png)
+[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-1989-4k.png)
+
+## X-ray view
+
+| T-72B 1985 | T-72B 1989 |
+| :---: | :---: |
+| [![T-72B 1985](docs/images/xray-1985.jpg)](docs/images/xray-1985.jpg) | [![T-72B 1989](docs/images/xray-1989.jpg)](docs/images/xray-1989.jpg) |
 
 ## Controls
 
@@ -67,7 +75,7 @@ Open **T-72B 1985/1989** settings at the top right of the main menu. Save your c
 
 ## Seasonal camouflage
 
-[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-winter-4k.png)
+[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-winter-4k.png)
 
 Winter whitewash leaves the base paint visible. The net panels follow each hull and turret, with cutouts for the hatches, ejection port and left rear exhaust. They hide in X-ray view.
 

@@ -1,6 +1,18 @@
 # T-72B 1985 / 1989
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.2](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.2)
+[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.3](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.3)
+
+## v0.2.3
+
+Both T-72Bs show the edges of their composite armour in X-ray view while the inner layers remain translucent. The colours of Kontakt-1 and Kontakt-5 and the protection values are unchanged.
+
+The two vehicles now use the configuration file for loadouts and replacement chances. The main menu panel has been removed. In-mission ammunition selection and replenishment are still available.
+
+### 中文
+
+两型 T-72B 的复合装甲在 X 光下有更清楚的外沿，内层保留半透明。接触一和接触五的颜色以及装甲判定保持原样。
+
+配弹和任务替换率改用配置文件，移除主菜单右上角的设置面板。战斗中的选弹与补弹照常使用。
 
 ## v0.2.2
 

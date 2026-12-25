@@ -14,8 +14,9 @@ using MelonLoader.Utils;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(T72B1985Mod.VehicleMod), "T-72B 1985/1989", "0.2.2", "T72B1985")]
+[assembly: MelonInfo(typeof(T72B1985Mod.VehicleMod), "T-72B 1985/1989", "0.2.3", "T72B1985")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
+
 namespace T72B1985Mod
 {
     public sealed class VehicleMod : MelonMod
@@ -27,17 +28,13 @@ namespace T72B1985Mod
             internal bool mounted;
             internal float timeout;
         }
-
         static readonly List<Pending> units = new List<Pending>();
         static AssetSet common, late;
-        readonly ShowcasePolicy[] bays =
-        {
-            new ShowcasePolicy(),
-            new ShowcasePolicy()
-        };
+        readonly ShowcasePolicy[] bays = { new ShowcasePolicy(), new ShowcasePolicy() };
         bool initialized, waiting;
         float nextCheck, nextLookup;
         int triesRemaining;
+
         public override void OnInitializeMelon()
         {
             try
@@ -53,12 +50,8 @@ namespace T72B1985Mod
                 initialized = true;
                 MelonLogger.Msg("[T72B] T-72B 1985/1989 ready. Separate unit keys, shared ammunition settings.");
             }
-            catch (Exception ex)
-            {
-                MelonLogger.Error("[T72B] initialization failed " + ex);
-            }
+            catch (Exception ex) { MelonLogger.Error("[T72B] initialization failed " + ex); }
         }
-
         internal static void Track(Vehicle v, VehicleVariant model)
         {
             if (!v || units.Any(t => t.unit == v))
@@ -67,7 +60,6 @@ namespace T72B1985Mod
             if (v.isActiveAndEnabled)
                 MainMagazine.Attach(v);
         }
-
         static AssetSet Models(VehicleVariant model)
         {
             var root = Path.Combine(MelonEnvironment.ModsDirectory, VehicleVariant.Early.Key);
@@ -97,19 +89,14 @@ namespace T72B1985Mod
                 if (status == GameStateInvocationStatus.Fail)
                     BeginWait(ticket, 2f);
             }
-            catch (Exception e)
-            {
-                MelonLogger.Error("[T72B] showcase scene init " + e);
-            }
+            catch (Exception e) { MelonLogger.Error("[T72B] showcase scene init " + e); }
         }
-
         System.Collections.IEnumerator PlayerReady(int generation)
         {
             BeginWait(generation, 0f);
             Tick();
             yield break;
         }
-
         void BeginWait(int generation, float delay)
         {
             if (!bays[0].Current(generation, ShowcasePolicy.Scene) || waiting)
@@ -118,7 +105,6 @@ namespace T72B1985Mod
             triesRemaining = 180;
             waiting = true;
         }
-
         public override void OnSceneWasUnloaded(int buildIndex, string sceneName)
         {
             foreach (var policy in bays)
@@ -126,7 +112,6 @@ namespace T72B1985Mod
                     waiting = false;
             Prune();
         }
-
         static void Prune()
         {
             units.RemoveAll(t => !t.unit);
@@ -144,7 +129,6 @@ namespace T72B1985Mod
             if (!initialized)
                 return;
             SeasonFinish.Tick();
-            MagazineMenu.Poll();
             float now = Time.realtimeSinceStartup;
             if (now >= nextLookup)
             {
@@ -152,10 +136,8 @@ namespace T72B1985Mod
                 PairRegistry.Discover();
                 Prune();
             }
-
             Tick();
         }
-
         void Tick()
         {
             float now = Time.realtimeSinceStartup;
@@ -182,16 +164,12 @@ namespace T72B1985Mod
                                 {
                                     Showcase(spawner, VehicleVariant.Both[i], bays[i]);
                                 }
-                                catch (Exception e)
-                                {
-                                    MelonLogger.Error("[T72B] showcase " + i + " " + e);
-                                }
+                                catch (Exception e) { MelonLogger.Error("[T72B] showcase " + i + " " + e); }
                             }
                         }
                     }
                 }
             }
-
             for (int i = units.Count - 1; i >= 0; i--)
             {
                 var task = units[i];
@@ -209,7 +187,6 @@ namespace T72B1985Mod
                         task.mounted = true;
                         continue;
                     }
-
                     if (now > task.timeout)
                         throw new TimeoutException("Waiting for native pivots");
                 }
@@ -224,10 +201,10 @@ namespace T72B1985Mod
         static Vector3 FixedPosition(bool second)
         {
             Vector3 spot = ShowcasePolicy.DisplayPoint(null, second);
-            bool ground = Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out var hit, 60f, 1 << GHPC.Utility.CodeUtils.LAYER_INDEX_TERRAIN, QueryTriggerInteraction.Ignore);
-            return ShowcasePolicy.DisplayPoint(ground ? (float? )hit.point.y : null, second);
+            bool ground = Physics.Raycast(spot + Vector3.up * 30f, Vector3.down, out var hit, 60f,
+                1 << GHPC.Utility.CodeUtils.LAYER_INDEX_TERRAIN, QueryTriggerInteraction.Ignore);
+            return ShowcasePolicy.DisplayPoint(ground ? (float?)hit.point.y : null, second);
         }
-
         static void Showcase(UnitSpawner spawner, VehicleVariant model, ShowcasePolicy policy)
         {
             var vehicles = UnityEngine.Object.FindObjectsByType<Vehicle>(FindObjectsSortMode.None);
@@ -247,7 +224,8 @@ namespace T72B1985Mod
             var v = spawner.SpawnUnit(model.Key, data, (GHPC.AI.WaypointHolder)null, (Transform)null) as Vehicle;
             if (!v || vehicles.Contains(v) || v.UniqueName != model.Key)
                 throw new InvalidOperationException("Spawn failed " + model.Key);
-            MelonLogger.Msg("[" + model.Key + "] showcase nativeSpawn=True key=" + v.UniqueName + " instance=" + v.GetInstanceID() + " fixedPosition=" + point + " heading=" + ShowcasePolicy.Heading);
+            MelonLogger.Msg("[" + model.Key + "] showcase nativeSpawn=True key=" + v.UniqueName +
+                " instance=" + v.GetInstanceID() + " fixedPosition=" + point + " heading=" + ShowcasePolicy.Heading);
         }
 
         static bool Mount(Vehicle vehicle, VehicleVariant variant)
@@ -258,11 +236,9 @@ namespace T72B1985Mod
                 return false;
             var v = vehicle.transform;
             // These roots supply the initial pivots and layer. VisualBinding handles the full instance.
-            var nativeRoots = new[]
-            {
-                v.Find("T72M_skirts_rig"),
-                v.Find("---MESH---")
-            }.Concat(v.Cast<Transform>().Where(x => x.name.EndsWith("_rig", StringComparison.OrdinalIgnoreCase) && x.Find("HULL") != null)).Where(x => x != null).Distinct().ToArray();
+            var nativeRoots = new[] { v.Find("T72M_skirts_rig"), v.Find("---MESH---") }
+                .Concat(v.Cast<Transform>().Where(x => x.name.EndsWith("_rig", StringComparison.OrdinalIgnoreCase) && x.Find("HULL") != null))
+                .Where(x => x != null).Distinct().ToArray();
             var rig = nativeRoots.Select(x => x.Find("HULL")).FirstOrDefault(x => x != null && x.Find("TURRET/GUN") != null);
             if (rig == null)
                 return false; // loading has not populated rig yet; retry on the next scan
@@ -289,21 +265,11 @@ namespace T72B1985Mod
                 {
                     follower.Initialize(vehicle, model, nativeTurret, nativeGun, art);
                 }
-                catch
-                {
-                    UnityEngine.Object.Destroy(follower);
-                    throw;
-                }
-
+                catch { UnityEngine.Object.Destroy(follower); throw; }
                 MelonLogger.Msg("[" + variant.Key + "] attached exterior to unit " + vehicle.GetInstanceID() + "; display=[" + vehicle.FriendlyName + "] object=[" + vehicle.name + "] native visual renderers=" + follower.NativeCount + " meshes=" + model.GetComponentsInChildren<Renderer>(false).Length);
                 return true;
             }
-            catch
-            {
-                if (model != null)
-                    UnityEngine.Object.Destroy(model);
-                throw;
-            }
+            catch { if (model != null) UnityEngine.Object.Destroy(model); throw; }
         }
     }
 
@@ -312,47 +278,32 @@ namespace T72B1985Mod
         [Serializable]
         public class Mat
         {
-            public string name, albedo, normal, metallic, camo;
-            public float[] color;
+            public string name, albedo, normal, metallic, camo; public float[] color;
         }
-
         [Serializable]
         public class Part
         {
-            public string name, file, group, bone;
-            public int vertexCount, triangleCount;
-            public float[] pivot;
-            public Mat[] materials;
+            public string name, file, group, bone; public int vertexCount, triangleCount; public float[] pivot; public Mat[] materials;
         }
-
         [Serializable]
         public class Model
         {
-            public string role, source;
-            public Part[] parts;
+            public string role, source; public Part[] parts;
         }
-
         [Serializable]
         public class Group
         {
-            public string name;
-            public float[] pivot;
+            public string name; public float[] pivot;
         }
-
         [Serializable]
         public class Manifest
         {
-            public int formatVersion;
-            public Group[] groupPivots;
-            public Model[] models;
+            public int formatVersion; public Group[] groupPivots; public Model[] models;
         }
-
-        readonly string directory;
-        readonly Manifest manifest;
+        readonly string directory; readonly Manifest manifest;
         readonly AssetSet shared;
         readonly VehicleVariant variant;
         internal bool Late => variant.Is89;
-
         readonly Dictionary<string, Mesh> meshes = new Dictionary<string, Mesh>();
         readonly Dictionary<string, Mesh> collisionMeshes = new Dictionary<string, Mesh>();
         ShellLibrary shellLibrary;
@@ -360,10 +311,7 @@ namespace T72B1985Mod
         readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
         static Vector3 V(float[] p) => new Vector3(p[0], p[1], p[2]);
-        public AssetSet(string path) : this(path, VehicleVariant.Early, null)
-        {
-        }
-
+        public AssetSet(string path) : this(path, VehicleVariant.Early, null) { }
         internal AssetSet(string path, VehicleVariant type, AssetSet common)
         {
             variant = type;
@@ -379,8 +327,8 @@ namespace T72B1985Mod
                     throw new InvalidDataException("Expected shared 1985 interior");
                 manifest.models = manifest.models.Concat(shared.manifest.models.Where(x => x.role == "interior" || x.role == "composite")).ToArray();
             }
-
-            if (manifest.models.Length != 4 || manifest.models.Single(x => x.role == "exterior").parts?.Length != type.MeshCount || manifest.models.Single(x => x.role == "reactive").parts?.Length != type.Groups)
+            if (manifest.models.Length != 4 || manifest.models.Single(x => x.role == "exterior").parts?.Length != type.MeshCount ||
+               manifest.models.Single(x => x.role == "reactive").parts?.Length != type.Groups)
                 throw new InvalidDataException("Incomplete model " + type.Display);
             Require("Textures", "paint_detail.png");
             Require("Textures", "paint_grain.png");
@@ -389,19 +337,11 @@ namespace T72B1985Mod
                 {
                     Require("Meshes", p.file);
                     foreach (var mat in p.materials)
-                        foreach (var tex in new[]
-                        {
-                            mat.albedo,
-                            mat.normal,
-                            mat.metallic
-                        }
-
-                        )
+                        foreach (var tex in new[] { mat.albedo, mat.normal, mat.metallic })
                             if (!string.IsNullOrEmpty(tex))
                                 Require("Textures", tex);
                 }
         }
-
         public void Release()
         {
             foreach (var mat in materials.Values)
@@ -424,14 +364,13 @@ namespace T72B1985Mod
             meshes.Clear();
             textures.Clear();
         }
-
-        bool Common(string folder, string file) => Late && (folder == "Textures" ? !file.StartsWith("89_", StringComparison.Ordinal) : file.StartsWith("interior_", StringComparison.Ordinal) || file.StartsWith("composite_", StringComparison.Ordinal));
+        bool Common(string folder, string file) => Late && (folder == "Textures" ? !file.StartsWith("89_", StringComparison.Ordinal) :
+            file.StartsWith("interior_", StringComparison.Ordinal) || file.StartsWith("composite_", StringComparison.Ordinal));
         void Require(string folder, string file)
         {
             if (string.IsNullOrEmpty(file) || Path.GetFileName(file) != file || !File.Exists(Path.Combine(Common(folder, file) ? shared.directory : directory, folder, file)))
                 throw new FileNotFoundException("Missing asset " + file);
         }
-
         Texture2D LoadTexture(string name, bool linear, bool filterPaint = false)
         {
             if (string.IsNullOrEmpty(name))
@@ -440,10 +379,7 @@ namespace T72B1985Mod
                 return shared.LoadTexture(name, linear, filterPaint);
             if (textures.TryGetValue(name, out var old))
                 return old;
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear)
-            {
-                name = variant.Key + "_" + name
-            };
+            var t = new Texture2D(2, 2, TextureFormat.RGBA32, true, linear) { name = variant.Key + "_" + name };
             try
             {
                 if (!ImageConversion.LoadImage(t, File.ReadAllBytes(Path.Combine(directory, "Textures", name)), false))
@@ -462,18 +398,17 @@ namespace T72B1985Mod
                 UnityEngine.Object.Destroy(t);
                 throw;
             }
-
             // Per-texture sampling. Do not change global GHPC quality settings.
             t.wrapMode = TextureWrapMode.Repeat;
             t.anisoLevel = 16;
             t.filterMode = FilterMode.Trilinear;
-            t.mipMapBias = name.EndsWith("_albedo.png", StringComparison.OrdinalIgnoreCase) ? -.12f : name.EndsWith("_normal.png", StringComparison.OrdinalIgnoreCase) || name == "paint_grain.png" ? .10f : 0f;
+            t.mipMapBias = name.EndsWith("_albedo.png", StringComparison.OrdinalIgnoreCase) ? -.12f :
+                name.EndsWith("_normal.png", StringComparison.OrdinalIgnoreCase) || name == "paint_grain.png" ? .10f : 0f;
             if (t.activeMipmapLimit != 0)
                 MelonLogger.Warning("[T72B1985] texture limit " + name + "=" + t.activeMipmapLimit);
             textures.Add(name, t);
             return t;
         }
-
         Material LoadMaterial(Mat m, Material native)
         {
             if (materials.TryGetValue(m.name, out var old))
@@ -497,14 +432,10 @@ namespace T72B1985Mod
                     return vehicle;
                 }
             }
-
             var shader = Shader.Find("Standard");
             if (!shader || !shader.isSupported)
                 throw new InvalidOperationException("Standard shader unavailable for " + name);
-            var mat = new Material(shader)
-            {
-                name = name
-            };
+            var mat = new Material(shader) { name = name };
             mat.SetColor("_Color", albedo ? Color.white : Late && glass ? new Color(.092f, .127f, .155f, 1) : new Color(m.color[0], m.color[1], m.color[2], 1f));
             if (mat.HasProperty("_Cull"))
                 mat.SetInt("_Cull", (int)CullMode.Back);
@@ -515,13 +446,11 @@ namespace T72B1985Mod
                 mat.SetTexture("_BumpMap", normal);
                 mat.EnableKeyword("_NORMALMAP");
             }
-
             if (metallic)
             {
                 mat.SetTexture("_MetallicGlossMap", metallic);
                 mat.EnableKeyword("_METALLICGLOSSMAP");
             }
-
             mat.SetFloat("_BumpScale", 1f);
             mat.SetFloat("_Glossiness", glass ? .71f : .2f);
             mat.SetFloat("_GlossMapScale", 1f);
@@ -540,7 +469,6 @@ namespace T72B1985Mod
                     mat.SetFloat("_UVSec", 0f);
                 mat.EnableKeyword("_DETAIL_MULX2");
             }
-
             if ((track || screen) && mat.HasProperty("_Cutoff"))
             {
                 // Track UVs overlap intentionally. All three maps use _MainTex_ST
@@ -552,11 +480,9 @@ namespace T72B1985Mod
                 mat.EnableKeyword("_ALPHATEST_ON");
                 mat.renderQueue = (int)RenderQueue.AlphaTest;
             }
-
             materials.Add(m.name, mat);
             return mat;
         }
-
         Mesh LoadMesh(Part p, bool section = false, ExteriorRig rig = null)
         {
             if (Common("Meshes", p.file))
@@ -566,12 +492,11 @@ namespace T72B1985Mod
                     collisionMeshes[p.file] = query;
                 return common;
             }
-
             if (meshes.TryGetValue(p.file, out var old))
                 return old;
             using (var f = new BinaryReader(File.OpenRead(Path.Combine(directory, "Meshes", p.file))))
             {
-                if (new string (f.ReadChars(4)) != "T72M")
+                if (new string(f.ReadChars(4)) != "T72M")
                     throw new InvalidDataException(p.file);
                 int n = f.ReadInt32(), slots = f.ReadInt32();
                 if (n != p.vertexCount || n <= 0 || slots != p.materials.Length)
@@ -585,7 +510,6 @@ namespace T72B1985Mod
                     normals[i] = new Vector3(f.ReadSingle(), f.ReadSingle(), f.ReadSingle());
                     uv[i] = new Vector2(f.ReadSingle(), f.ReadSingle());
                 }
-
                 var submeshes = new int[slots][];
                 int total = 0;
                 for (int s = 0; s < slots; s++)
@@ -600,20 +524,14 @@ namespace T72B1985Mod
                         if (ix[i] < 0 || ix[i] >= n)
                             throw new InvalidDataException(p.file);
                     }
-
                     total += len / 3;
                 }
-
                 if (total != p.triangleCount || f.BaseStream.Position != f.BaseStream.Length)
                     throw new InvalidDataException(p.file);
                 if (slots == 1)
                     seams.Extend(p, ref vertices, ref normals, ref uv, ref submeshes[0]);
                 n = vertices.Length;
-                var mesh = new Mesh
-                {
-                    name = variant.Key + "_" + p.name,
-                    indexFormat = n > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16
-                };
+                var mesh = new Mesh { name = variant.Key + "_" + p.name, indexFormat = n > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.vertices = vertices;
                 mesh.normals = normals;
                 mesh.uv = uv;
@@ -641,7 +559,6 @@ namespace T72B1985Mod
                         n2[i] = normals[i];
                         n2[i + n] = -normals[i];
                     }
-
                     for (int i = 0; i < l; i += 3)
                     {
                         int a = ix[i], b = ix[i + 1], c = ix[i + 2];
@@ -650,12 +567,10 @@ namespace T72B1985Mod
                             ix[i + 1] = c;
                             ix[i + 2] = b;
                         }
-
                         ix[l + i] = n + ix[i];
                         ix[l + i + 1] = n + ix[i + 2];
                         ix[l + i + 2] = n + ix[i + 1];
                     }
-
                     mesh.Clear(false);
                     mesh.vertices = v2;
                     mesh.normals = n2;
@@ -667,30 +582,22 @@ namespace T72B1985Mod
                     if (p.name == CanvasSkin.Name)
                         CanvasSkin.Prepare(mesh, rig, V(p.pivot));
                 }
-
                 mesh.RecalculateBounds();
                 meshes.Add(p.file, mesh);
                 return mesh;
             }
         }
-
         public GameObject CreateExterior(Material native, int layer, out ExteriorRig rig)
         {
             var model = manifest.models.Single(m => m.role == "exterior");
-            var root = new GameObject(variant.Key + "_Exterior")
-            {
-                layer = layer
-            };
+            var root = new GameObject(variant.Key + "_Exterior") { layer = layer };
             root.SetActive(false);
             try
             {
                 rig = new ExteriorRig(root.transform, variant);
                 foreach (var part in model.parts)
                 {
-                    var go = new GameObject(part.name)
-                    {
-                        layer = layer
-                    };
+                    var go = new GameObject(part.name) { layer = layer };
                     rig.Attach(go.transform, part.bone, V(part.pivot));
                     var mesh = LoadMesh(part, false, rig);
                     Renderer renderer;
@@ -701,31 +608,22 @@ namespace T72B1985Mod
                         go.AddComponent<MeshFilter>().sharedMesh = mesh;
                         renderer = go.AddComponent<MeshRenderer>();
                     }
-
                     renderer.sharedMaterials = part.materials.Select(m => LoadMaterial(m, native)).ToArray();
                 }
-
                 if (shellLibrary == null)
                     shellLibrary = new ShellLibrary(variant);
                 var view = root.AddComponent<CompositeView>();
                 try
                 {
-                    view.Initialize(manifest.models.Single(m => m.role == "composite"), manifest.models.Single(m => m.role == "interior"), manifest.models.Single(m => m.role == "reactive"), rig, p => LoadMesh(p, true), collisionMeshes, shellLibrary);
+                    view.Initialize(manifest.models.Single(m => m.role == "composite"),
+                    manifest.models.Single(m => m.role == "interior"), manifest.models.Single(m => m.role == "reactive"),
+                    rig, p => LoadMesh(p, true), collisionMeshes, shellLibrary);
                 }
-                catch
-                {
-                    UnityEngine.Object.Destroy(view);
-                    throw;
-                }
-
+                catch { UnityEngine.Object.Destroy(view); throw; }
                 root.SetActive(true);
                 return root;
             }
-            catch
-            {
-                UnityEngine.Object.Destroy(root);
-                throw;
-            }
+            catch { UnityEngine.Object.Destroy(root); throw; }
         }
     }
 }

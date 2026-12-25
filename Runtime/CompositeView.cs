@@ -14,17 +14,13 @@ namespace T72B1985Mod
         [Serializable]
         internal class Map
         {
-            public string source;
-            public Entry[] groups;
+            public string source; public Entry[] groups;
         }
-
         [Serializable]
         internal class Entry
         {
-            public string collection, group, swatch;
-            public string[] files;
+            public string collection, group, swatch; public string[] files;
         }
-
         sealed class Skin
         {
             public Renderer renderer;
@@ -40,18 +36,24 @@ namespace T72B1985Mod
                 renderer.forceRenderingOff = off || view > 1;
             }
         }
-
         readonly List<Skin> skin = new List<Skin>();
         readonly List<GameObject> groups = new List<GameObject>();
         readonly List<GameObject> auxiliary = new List<GameObject>();
         internal readonly Dictionary<string, MeshFilter> InteriorArt = new Dictionary<string, MeshFilter>();
         internal readonly Dictionary<string, MeshFilter> HitArt = new Dictionary<string, MeshFilter>();
-        internal IReadOnlyDictionary<string, Mesh> HitMeshes { get; private set; }
-
+        internal IReadOnlyDictionary<string, Mesh> HitMeshes
+        {
+            get; private set;
+        }
         internal readonly Dictionary<string, MeshFilter> ReactiveArt = new Dictionary<string, MeshFilter>();
-        internal ExteriorRig Rig { get; private set; }
-        internal ShellLibrary Shells { get; private set; }
-
+        internal ExteriorRig Rig
+        {
+            get; private set;
+        }
+        internal ShellLibrary Shells
+        {
+            get; private set;
+        }
         internal bool CompositeBound;
         readonly List<Material> palette = new List<Material>();
         Entry[] entries;
@@ -62,10 +64,8 @@ namespace T72B1985Mod
         bool nativeInspection;
         int savedMode, nativeLayer = -1;
         public bool Inspecting => ready && mode != 0;
-
         string valueCaption = "";
         public string GameValueCaption => valueCaption;
-
         KeyCode pressed;
         float lastInput = -1;
         internal static Map ReadMap()
@@ -74,13 +74,9 @@ namespace T72B1985Mod
             using (var reader = new StreamReader(stream))
                 return Newtonsoft.Json.JsonConvert.DeserializeObject<Map>(reader.ReadToEnd());
         }
-
         Material Make(Shader shader, string name, Color tint, bool ghost)
         {
-            var m = new Material(shader)
-            {
-                name = "T72B1985_" + name
-            };
+            var m = new Material(shader) { name = "T72B1985_" + name };
             palette.Add(m);
             m.color = tint;
             m.SetFloat("_Metallic", ghost ? 0f : .16f);
@@ -95,15 +91,13 @@ namespace T72B1985Mod
                 m.DisableKeyword("_ALPHATEST_ON");
                 m.DisableKeyword("_ALPHAPREMULTIPLY_ON");
                 m.EnableKeyword("_ALPHABLEND_ON");
-                m.renderQueue = (int)RenderQueue.Transparent;
+                m.renderQueue = (int)RenderQueue.Transparent + (ghost ? 0 : 5);
             }
-
             // Preserve the collection colours under the dim lighting in the showcase.
             m.EnableKeyword("_EMISSION");
             m.SetColor("_EmissionColor", tint.linear * (ghost ? .14f : .19f));
             return m;
         }
-
         int MountAuxiliary(AssetSet.Model model, ExteriorRig rig, Func<AssetSet.Part, Mesh> mesh, Shader shader)
         {
             // Authored art only. No Collider, hit zone, or game damage component
@@ -115,13 +109,14 @@ namespace T72B1985Mod
             var colors = new Dictionary<string, Material>();
             // The three boxes over the gun port are parented to the elevating
             // shield in the exterior rig, despite the X-ray file's Turret label.
-            foreach (var section in model.parts.GroupBy(p => model.role == "reactive" && !rig.Variant.Is89 && p.name == "ex_era_turret_07_xray" ? "Gun" : p.name == "gun_barrel_01_xray" ? "Roof" : p.group))
+            foreach (var section in model.parts.GroupBy(p => model.role == "reactive" && !rig.Variant.Is89 && p.name == "ex_era_turret_07_xray" ? "Gun" :
+                p.name == "gun_barrel_01_xray" ? "Roof" : p.group))
             {
-                var bone = section.Key == "Hull" ? "ArmatureRoot" : section.Key == "Turret" ? "bone_turret" : section.Key == "Roof" ? "bone_mg_aa_v_01" : section.Key == "Gun" ? "bone_gun" : throw new InvalidDataException(section.Key);
-                var group = new GameObject(rig.Variant.Key + "_" + model.role + "_" + section.Key)
-                {
-                    layer = gameObject.layer
-                };
+                var bone = section.Key == "Hull" ? "ArmatureRoot" :
+                         section.Key == "Turret" ? "bone_turret" :
+                         section.Key == "Roof" ? "bone_mg_aa_v_01" :
+                         section.Key == "Gun" ? "bone_gun" : throw new InvalidDataException(section.Key);
+                var group = new GameObject(rig.Variant.Key + "_" + model.role + "_" + section.Key) { layer = gameObject.layer };
                 auxiliary.Add(group);
                 group.SetActive(false);
                 rig[bone].Mount(group.transform, Vector3.zero);
@@ -138,11 +133,7 @@ namespace T72B1985Mod
                         material = Make(shader, model.role + "_" + authored.name, tint, false);
                         colors.Add(authored.name, material);
                     }
-
-                    var go = new GameObject(part.name)
-                    {
-                        layer = gameObject.layer
-                    };
+                    var go = new GameObject(part.name) { layer = gameObject.layer };
                     go.transform.SetParent(group.transform, false);
                     go.transform.localPosition = new Vector3(part.pivot[0], part.pivot[1], part.pivot[2]);
                     if (model.role == "interior")
@@ -156,7 +147,6 @@ namespace T72B1985Mod
                         go.transform.localScale = scale;
                         go.transform.localPosition = seat + Vector3.Scale(go.transform.localPosition - seat, scale) + new Vector3(-.002f, .013f, .007f);
                     }
-
                     var filter = go.AddComponent<MeshFilter>();
                     filter.sharedMesh = mesh(part);
                     if (model.role == "interior")
@@ -167,7 +157,6 @@ namespace T72B1985Mod
                             throw new InvalidDataException(part.name);
                         ReactiveArt.Add(part.name.Substring(0, part.name.Length - 5), filter);
                     }
-
                     var r = go.AddComponent<MeshRenderer>();
                     r.sharedMaterial = material;
                     r.shadowCastingMode = ShadowCastingMode.Off;
@@ -178,17 +167,15 @@ namespace T72B1985Mod
                         r.forceRenderingOff = true;
                         ++hiddenLinerCount;
                     }
-
                     ++count;
                 }
             }
-
             if (count != expected)
                 throw new InvalidDataException("Incomplete auxiliary art");
             return count;
         }
-
-        public void Initialize(AssetSet.Model model, AssetSet.Model interior, AssetSet.Model reactive, ExteriorRig rig, Func<AssetSet.Part, Mesh> mesh, IReadOnlyDictionary<string, Mesh> hitMeshes, ShellLibrary shells)
+        public void Initialize(AssetSet.Model model, AssetSet.Model interior, AssetSet.Model reactive, ExteriorRig rig, Func<AssetSet.Part, Mesh> mesh,
+            IReadOnlyDictionary<string, Mesh> hitMeshes, ShellLibrary shells)
         {
             HitMeshes = hitMeshes;
             Rig = rig;
@@ -205,19 +192,22 @@ namespace T72B1985Mod
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 var original = r.sharedMaterials;
-                skin.Add(new Skin { renderer = r, original = original, ghost = Enumerable.Repeat(veil, original.Length).ToArray(), shadow = r.shadowCastingMode, off = r.forceRenderingOff });
+                skin.Add(new Skin
+                {
+                    renderer = r,
+                    original = original,
+                    ghost = Enumerable.Repeat(veil, original.Length).ToArray(),
+                    shadow = r.shadowCastingMode,
+                    off = r.forceRenderingOff
+                });
             }
-
             int count = 0, hull = 0;
             foreach (var e in entries)
             {
                 if (e.group != "Hull" && e.group != "Turret")
                     throw new InvalidDataException(e.group);
                 var mount = rig[e.group == "Hull" ? "ArmatureRoot" : "bone_turret"];
-                var group = new GameObject(rig.Variant.Key + "_Section_" + e.collection)
-                {
-                    layer = gameObject.layer
-                };
+                var group = new GameObject(rig.Variant.Key + "_Section_" + e.collection) { layer = gameObject.layer };
                 groups.Add(group);
                 group.SetActive(false);
                 // The detached file was authored in vehicle space. Cancel the
@@ -225,17 +215,17 @@ namespace T72B1985Mod
                 mount.Mount(group.transform, Vector3.zero);
                 if (!ColorUtility.TryParseHtmlString("#" + e.swatch, out var tint))
                     throw new InvalidDataException(e.swatch);
-                tint.a = .55f; // readable colour, with adjacent layers visible
+                // Broad covers define the silhouette. Thin internal plates
+                // contribute less so a long stack still reads as translucent.
+                tint.a = e.group == "Hull" ? (e.collection == "轮盘装弹机护板" ? .55f : .132f)
+                    : e.files.Length <= 2 ? .37f : .157f;
                 var material = Make(shader, e.collection, tint, false);
                 foreach (string file in e.files)
                 {
                     if (!parts.TryGetValue(file, out var part) || part.group != e.group)
                         throw new InvalidDataException("Bad collection member " + file);
                     parts.Remove(file);
-                    var go = new GameObject(part.name)
-                    {
-                        layer = gameObject.layer
-                    };
+                    var go = new GameObject(part.name) { layer = gameObject.layer };
                     go.transform.SetParent(group.transform, false);
                     go.transform.localPosition = new Vector3(part.pivot[0], part.pivot[1], part.pivot[2]);
                     var filter = go.AddComponent<MeshFilter>();
@@ -250,14 +240,10 @@ namespace T72B1985Mod
                         hull++;
                 }
             }
-
             if (parts.Count != 0 || count != 78 || hull != 11)
                 throw new InvalidDataException("Incomplete composite model");
             Fuel.Load();
-            var fuelRoot = new GameObject(rig.Variant.Key + "_fuel_Hull")
-            {
-                layer = gameObject.layer
-            };
+            var fuelRoot = new GameObject(rig.Variant.Key + "_fuel_Hull") { layer = gameObject.layer };
             auxiliary.Add(fuelRoot);
             fuelRoot.SetActive(false);
             rig["ArmatureRoot"].Mount(fuelRoot.transform, Vector3.zero);
@@ -270,7 +256,6 @@ namespace T72B1985Mod
             MelonLogger.Msg("[" + Rig.Variant.Key + "] composite mounted hull=" + hull + " turret=" + (count - hull) + " collections=" + groups.Count + " view=off Ctrl+F8");
             MelonLogger.Msg("[" + Rig.Variant.Key + "] own inspection art mounted interior=" + interiorCount + " reactive=" + reactiveCount + " hiddenLiners=" + hiddenLinerCount);
         }
-
         // The art collections preserve their colours and transforms, while the
         // user sees all composite meshes together in one inspection mode.
         public void SetView(int next, int single = -1)
@@ -290,7 +275,6 @@ namespace T72B1985Mod
                 if (mode != 0)
                     visible += entries[i].files.Length;
             }
-
             foreach (var group in auxiliary)
                 if (group && group.activeSelf != (mode != 0))
                     group.SetActive(mode != 0);
@@ -299,7 +283,6 @@ namespace T72B1985Mod
             valueCaption = mode == 0 ? "" : ArmorValueCatalog.Caption(CompositeBound, Rig.Variant.Is89);
             MelonLogger.Msg("[" + Rig.Variant.Key + "] composite view=" + mode + " collection=-1 visible=" + visible);
         }
-
         // Native game inspection and our own keyboard modes share the same display meshes.
         // Keep all layer changes local to the replacement art.
         public void SetNativeInspection(bool show, int layer)
@@ -316,7 +299,6 @@ namespace T72B1985Mod
                     nativeInspection = true;
                     SetView(1);
                 }
-
                 if (nativeLayer != layer)
                 {
                     nativeLayer = layer;
@@ -334,7 +316,6 @@ namespace T72B1985Mod
                 MelonLogger.Msg("[" + Rig.Variant.Key + "] native inspection off");
             }
         }
-
         void SetSectionLayer(int layer)
         {
             foreach (var group in groups.Concat(auxiliary))
@@ -346,13 +327,11 @@ namespace T72B1985Mod
                     r.gameObject.layer = layer;
             }
         }
-
         public void Control(int action, bool reverse)
         {
             if (ready && action == 8 && !nativeInspection)
                 SetView(mode == 0 ? 1 : 0);
         }
-
         void OnGUI()
         {
             if (!ready)
@@ -369,9 +348,8 @@ namespace T72B1985Mod
                 ev.Use();
                 return;
             }
-        // Input only: no custom status panel is drawn.
+            // Input only: no custom status panel is drawn.
         }
-
         void OnDisable()
         {
             SetNativeInspection(false, 0);
@@ -379,7 +357,6 @@ namespace T72B1985Mod
                 SetView(0);
             pressed = KeyCode.None;
         }
-
         void OnDestroy()
         {
             foreach (var g in groups)

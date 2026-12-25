@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using MelonLoader;
 using MelonLoader.Utils;
@@ -15,13 +14,12 @@ namespace T72B1985Mod
     {
         const string Section = "T-72B 1985-1989", Legacy = "T-72B 1985";
         static string FilePath => Path.Combine(MelonEnvironment.UserDataDirectory, "MelonPreferences.cfg");
-
         static MelonPreferences_Category category;
         static MelonPreferences_Entry<bool> summerNet, winterNet, winterPaint;
         internal static bool WinterPaintEnabled => winterPaint?.Value ?? true;
         internal static bool NetEnabled => SeasonFinish.Winter ? (winterNet?.Value ?? true) : (summerNet?.Value ?? true);
-
         static readonly List<MelonPreferences_Entry> entries = new List<MelonPreferences_Entry>();
+
         internal static void Register()
         {
             if (category != null)
@@ -57,14 +55,10 @@ namespace T72B1985Mod
                             continue;
                         migrated++;
                     }
-                    catch (Exception ex)
-                    {
-                        MelonLogger.Warning("[T72B] Ignoring invalid legacy setting " + key + " (" + ex.Message + ")");
-                    }
+                    catch (Exception ex) { MelonLogger.Warning("[T72B] Ignoring invalid legacy setting " + key + " (" + ex.Message + ")"); }
                 }
-
                 if (missing > 0)
-                    Write(false);
+                    Write();
                 MelonLogger.Msg("[T72B] MelonPreferences.cfg [" + Section + "] entries=" + entries.Count + " added=" + missing + " migrated=" + migrated);
             }
             catch (Exception ex)
@@ -74,24 +68,13 @@ namespace T72B1985Mod
             }
         }
 
-        internal static void Save(MagazinePlan.Settings loadout, int[, ] chances)
+        static void Write()
         {
-            MagazinePlan.ApplySettings(loadout);
-            ReplacementSettings.ApplySettings(chances);
-            Write(true);
-        }
-
-        static void Write(bool checkValues)
-        {
-            // MelonLoader can log an I/O error without throwing. Only report
-            // success to the menu if both sets of values reached the file.
             category.SaveToFile(false);
             var table = TomlParser.ParseFile(FilePath).GetSubTable(Section);
             foreach (var entry in entries)
-            {
-                if (!table.TryGetValue(entry.Identifier, out var value) || (checkValues && !string.Equals(value.StringValue, Convert.ToString(entry.BoxedValue, CultureInfo.InvariantCulture), entry is MelonPreferences_Entry<bool> ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)))
+                if (!table.ContainsKey(entry.Identifier))
                     throw new IOException("Setting was not saved: " + entry.Identifier);
-            }
         }
     }
 }

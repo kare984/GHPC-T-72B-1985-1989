@@ -1,21 +1,23 @@
 # T-72B 1985 / 1989 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.2 完整包](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.2/T-72B-1985-1989-0.2.2-full.zip) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+[English](README.md) · [下载 v0.2.3 完整包](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.3/T-72B-1985-1989-0.2.3-full.zip) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
 
 一个模组里有两辆能分别选择的 T-72B。1985 型的炮塔正面铺着成排的接触一，1989 型换成了楔形接触五。两车可以并肩出现在同一关卡，各自记录弹药、烟雾弹和内部损伤。
 
-[![春夏靶场合影，左侧为 T-72B 1989，右侧为 T-72B 1985](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-summer-4k.png)
+[![春夏靶场合影，左侧为 T-72B 1989，右侧为 T-72B 1985](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-summer-4k.png)
 
-*左为 1989，右为 1985。点击任一实拍图可查看 3840 × 2160 的 PNG 原图。*
+*左为 1989，右为 1985。点击上方合影可查看 3840 × 2160 的 PNG 原图。*
 
 ## 安装与升级
 
-**v0.2.2 首发包已修订。** 两款 T-72B 的 1A40 在有效测距后会随水平跟踪持续更新提前量，主炮和并列 PKT 均可使用。 如果原 ZIP 的 SHA-256 以 `cf540749` 开头，请重新下载同名完整包。已有配置会保留。
+两型 T-72B 的复合装甲在 X 光下有更清楚的外沿，内层保留半透明。接触一和接触五的颜色以及装甲判定保持原样。
+
+配弹和任务替换率改用配置文件，移除主菜单右上角的设置面板。战斗中的选弹与补弹照常使用。
 
 在 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1` 上测试。
 
 1. 先为游戏安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，确认游戏能正常启动后退出。
-2. 下载 [T-72B-1985-1989-0.2.2-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.2/T-72B-1985-1989-0.2.2-full.zip)，将里面的 `Mods` 合并到 `GHPC.exe` 所在的 `Bin`。首次安装与升级使用同一份完整包，更新时覆盖同名文件。把备份移到 `Mods` 外面。
+2. 下载 [T-72B-1985-1989-0.2.3-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.3/T-72B-1985-1989-0.2.3-full.zip)，将里面的 `Mods` 合并到 `GHPC.exe` 所在的 `Bin`。首次安装与升级使用同一份完整包，更新时覆盖同名文件。把备份移到 `Mods` 外面。
 3. 打开展示场或任务自定义，分别选择 **T-72B 1985** 和 **T-72B 1989**。两个年份共用原有目录名 `T72B1985`，保留原名即可。
 
 ```text
@@ -33,10 +35,10 @@ Bin/
 
 ## 选车与配弹
 
-打开主菜单右上方的 **T-72B 1985/1989 设置**，保存后对新生成的车辆生效。
+首次启动游戏后退出，在 `Bin/UserData/MelonPreferences.cfg` 的 `["T-72B 1985-1989"]` 段编辑配弹和任务替换率。`"Ammo Mode"` 可填 `"preset"` 或 `"custom"`。改动对新生成的车辆生效。
 
 - **任务替换**按原车型和年份分别设定概率。适用车型为 KPz T-72、T-72 LEM、T-72 LEM mod、T-72 ÜV1 和 T-72 ÜV2。T-72M 与 T-72M1 始终排除。
-- 新配置的两列都默认 100%。一个排内有三辆符合条件的车时，1985 和 1989 各至少一辆，第三辆随机。只有一辆时两款各有一半机会。保留原车可点“全部关闭”后保存。
+- 两款车初始替换率均为 100%。一个排内有三辆符合条件的车时，1985 和 1989 各至少一辆，第三辆随机。只有一辆时两款各有一半机会。要保留全部原车，将两款的替换率都设为 0。
 - **主炮弹药**由两款车共用一份配置。预设 45 发，轮盘待发和膛内合计最多 22 发，另有 23 发备用。自定义允许 0 至 45 发。按 `Q` 选弹，轮盘用空后从该菜单补充。
 
 | 种类 | 预设 | 其他选项 |
@@ -48,11 +50,17 @@ Bin/
 
 ### 1985 · 接触一
 
-[![1985 型炮塔、接触一和 NSVT 近景，拆下伪装网](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-1985-4k.png)
+[![1985 型炮塔、接触一和 NSVT 近景，拆下伪装网](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-1985-4k.png)
 
 ### 1989 · 接触五
 
-[![1989 型炮塔、接触五和 NSVT 近景，拆下伪装网](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-1989-4k.png)
+[![1989 型炮塔、接触五和 NSVT 近景，拆下伪装网](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-1989-4k.png)
+
+## 内构视图
+
+| T-72B 1985 | T-72B 1989 |
+| :---: | :---: |
+| [![T-72B 1985](docs/images/xray-1985.jpg)](docs/images/xray-1985.jpg) | [![T-72B 1989](docs/images/xray-1989.jpg)](docs/images/xray-1989.jpg) |
 
 ## 操作
 
@@ -67,7 +75,7 @@ Bin/
 
 ## 季节外观
 
-[![靶场雪地实拍，左侧 1989，右侧 1985，均使用雪地伪装网和冬季涂装](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.2/docs/images/pair-winter-4k.png)
+[![靶场雪地实拍，左侧 1989，右侧 1985，均使用雪地伪装网和冬季涂装](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.3/docs/images/pair-winter-4k.png)
 
 进入雪地后，斑驳白灰涂装会保留部分车身底色。春夏和冬季网片分别适配两车的炮塔和车体，为舱盖、抛壳口和左后排气口留空。查看内构时自动隐藏网片。
 

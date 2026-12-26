@@ -16,6 +16,7 @@ namespace T72B1985Mod
         static string FilePath => Path.Combine(MelonEnvironment.UserDataDirectory, "MelonPreferences.cfg");
         static MelonPreferences_Category category;
         static MelonPreferences_Entry<bool> summerNet, winterNet, winterPaint;
+        internal static bool StockFireControl { get; private set; }
         internal static bool WinterPaintEnabled => winterPaint?.Value ?? true;
         internal static bool NetEnabled => SeasonFinish.Winter ? (winterNet?.Value ?? true) : (summerNet?.Value ?? true);
         static readonly List<MelonPreferences_Entry> entries = new List<MelonPreferences_Entry>();
@@ -27,6 +28,8 @@ namespace T72B1985Mod
             category = MelonPreferences.CreateCategory(Section);
             MagazinePlan.Register(category);
             ReplacementSettings.Register(category);
+            // Select the optional aiming hooks once at startup. Both modes use the 1A40.
+            StockFireControl = category.CreateEntry("Use Stock T72 Fire Control", false, description: "两款 T-72B 共用。true 使用扰动式火控，false 保留稳相式。两种模式均用 1A40 炮镜。重启游戏生效。").Value;
             summerNet = category.CreateEntry("Summer Camouflage Net", true, description: "1985 和 1989 春夏伪装网。");
             winterNet = category.CreateEntry("Winter Camouflage Net", true, description: "雪地自动改用灰白伪装网。关闭后雪地不挂网。");
             winterPaint = category.CreateEntry("Winter Paint", true, description: "雪地使用斑驳灰白冬季涂装。关闭后保留原车绿漆。");
@@ -59,7 +62,7 @@ namespace T72B1985Mod
                 }
                 if (missing > 0)
                     Write();
-                MelonLogger.Msg("[T72B] MelonPreferences.cfg [" + Section + "] entries=" + entries.Count + " added=" + missing + " migrated=" + migrated);
+                MelonLogger.Msg("[T72B] MelonPreferences.cfg [" + Section + "] fire control=" + (StockFireControl ? "stock" : "stabilized") + " entries=" + entries.Count + " added=" + missing + " migrated=" + migrated);
             }
             catch (Exception ex)
             {

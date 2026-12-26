@@ -27,7 +27,8 @@ namespace T72B1985Mod
             if (method == null)
                 throw new MissingMethodException("WeaponSystem.Fire");
             harmony.Patch(method, prefix: new HarmonyMethod(typeof(StationBinding), nameof(PrepareFire)));
-            GunnerView.Install(harmony);
+            if (!PairPreferences.StockFireControl)
+                GunnerView.Install(harmony);
             ScopeRendering.Install(harmony);
             installed = true;
         }
@@ -71,7 +72,9 @@ namespace T72B1985Mod
         readonly VisualBinding binding;
         readonly ExteriorRig rig;
         readonly SightDisplay sight = new SightDisplay();
-        readonly CameraSlot day, window;
+        readonly ReticleLight illumination = new ReticleLight();
+        readonly ReticleLight nightLight = new ReticleLight();
+        readonly CameraSlot day, night, window;
         internal readonly Renderer Bezel;
         readonly bool bezelOff, bezelEnabled;
         readonly UnityEngine.Rendering.ShadowCastingMode bezelShadows;
@@ -129,23 +132,31 @@ namespace T72B1985Mod
             }
 
             Position(commander, new Vector3(.57873f, 2.84f, -.17621f), 0f);
-            var night = day ? day.LinkedNightSight : null;
+            night = day ? day.LinkedNightSight : null;
             if (night && night.GetComponentInParent<Vehicle>(true) == owner && night.VisionType == NightVisionType.Intensifier)
             {
                 Position(night, rig.Variant.Is89 ? new Vector3(-.730f, 2.131f, .225f) : new Vector3(-.72748f, 2.12363f, .22495f), .045f);
-                // Native Toggle Night Sight attaches the TPN and restores the
-                // day slot. Keep its own reticle and image intensifier.
+                // Keep the linked intensifier and its own field of view.
+                // Both gunner channels use our 1A40 drawing.
                 if (!night.LinkedDaySight)
                     night.LinkedDaySight = day;
                 night.IsLinkedNightSight = true;
             }
             else
-                MelonLogger.Warning("[T72B1985] Native intensifier slot unavailable");
+            {
+                night = null;
+                MelonLogger.Warning("[T72B1985] Intensifier slot unavailable");
+            }
             MelonLogger.Msg("[T72B1985] stations=" + anchors.Count + " day=" + day + " night=" + night?.VisionType + " window=" + window + " commander=" + commander);
             if (!day)
                 return;
             fcs = day.GetComponent<FireControlSystem>();
-            original = day.GetComponentsInChildren<PostMeshComp>(true);
+            var passes = new List<PostMeshComp>(day.GetComponentsInChildren<PostMeshComp>(true));
+            if (night)
+                foreach (var pass in night.GetComponentsInChildren<PostMeshComp>(true))
+                    if (!passes.Contains(pass))
+                        passes.Add(pass);
+            original = passes.ToArray();
             enabled = new bool[original.Length];
             for (int i = 0; i < original.Length; i++)
                 enabled[i] = original[i].enabled;
@@ -213,7 +224,7 @@ namespace T72B1985Mod
             if (!gunsBound && Time.unscaledTime >= retryAt)
                 FindWeapons();
             Align();
-            if (view == null && gunsBound && fcs && owner.WeaponsManager && owner.WeaponsManager.Weapons != null)
+            if (!PairPreferences.StockFireControl && view == null && gunsBound && fcs && owner.WeaponsManager && owner.WeaponsManager.Weapons != null)
                 view = new GunnerView(owner, day, fcs, gun, pkt);
             view?.Step();
             if (Bezel && window && window.IsActive)
@@ -224,14 +235,15 @@ namespace T72B1985Mod
                     Bezel.enabled = true;
             }
 
-            if (!day || CameraSlot.ActiveInstance != day)
+            var eye = CameraSlot.ActiveInstance;
+            if (!eye || !day || (eye != day && eye != night))
             {
                 sight.Hide();
                 return;
             }
 
             // A post-pass reticle is drawn explicitly even when the normal
-            // renderer is hidden. Remove only the day slot's two old passes.
+            // renderer is hidden. Suppress both channels' old passes.
             foreach (var pass in original)
                 if (pass && pass.enabled)
                 {
@@ -241,7 +253,7 @@ namespace T72B1985Mod
 
             var input = PlayerInput.Instance;
             var cam = CameraManager.MainCam;
-            if (!cam || cam.transform.parent != day.transform || !input || input.CurrentPlayerUnit != owner || input.IsMapActive || input.SuspendCameraInputs || WorldScript.HideHud || AarController.InAar || (input.MenuController != null && input.MenuController.HasActiveMenu))
+            if (!cam || cam.transform.parent != eye.transform || !input || input.CurrentPlayerUnit != owner || input.IsMapActive || input.SuspendCameraInputs || WorldScript.HideHud || AarController.InAar || (input.MenuController != null && input.MenuController.HasActiveMenu))
             {
                 sight.Hide();
                 return;
@@ -249,7 +261,10 @@ namespace T72B1985Mod
 
             var ammo = fcs ? fcs.CurrentAmmoType : null;
             var name = ammo != null ? ammo.Name : null;
-            sight.Show(day.CurrentFov, fcs ? fcs.CurrentRange : 0f, name != null && name.IndexOf("3BM22", StringComparison.OrdinalIgnoreCase) >= 0);
+            bool displaced = PairPreferences.StockFireControl;
+            float distance = !fcs ? 0f : !displaced ? fcs.CurrentRange : fcs.ForceReticleToZeroRange ? 0f : fcs.ReportedRange;
+            sight.Show(cam.fieldOfView, distance, name != null && name.IndexOf("3BM22", StringComparison.OrdinalIgnoreCase) >= 0,
+                (eye == night ? nightLight : illumination).Read(eye), displaced ? ammo : null);
         }
 
         internal void Suspend()

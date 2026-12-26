@@ -1,18 +1,23 @@
 using System;
 using System.IO;
+using GHPC;
+using GHPC.Weapons;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace T72B1985Mod
 {
-    // A pair of static vector drawings and a soft aperture. A range change
-    // rotates only the drum, without reading pixels or rebuilding any lines.
+    // One set of drawings serves both modes. The graticule moves separately
+    // from the drum index, fixed housing and eyepiece.
     internal sealed class SightDisplay
     {
         internal const float PivotY = -204.1704f;
         static Vector4[][] drawings;
         Canvas canvas;
-        SightLayer fixedMarks, drum, aperture;
+        static Vector4[][] graticules;
+        readonly static Color32 Illuminated = new Color32(255, 74, 43, 250);
+        readonly static Color32 Unlit = new Color32(23, 24, 22, 220);
+        SightLayer fixedMarks, graticule, drum, aperture;
         int width, height;
         bool prior22, tracking;
         float scale, range, velocity;
@@ -118,6 +123,14 @@ namespace T72B1985Mod
                     throw new InvalidDataException("1A40 data length");
             }
 
+            graticules = new Vector4[data.Length][];
+            for (int i = 0; i < data.Length; i += 2)
+            {
+                // The two 1A40 plates leave a clear band between the top
+                // index and the aiming marks below it.
+                graticules[i] = Array.FindAll(data[i], line => line.y >= -15f);
+                data[i] = Array.FindAll(data[i], line => line.y < -15f);
+            }
             drawings = data;
         }
 
@@ -144,12 +157,13 @@ namespace T72B1985Mod
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = -100;
             fixedMarks = Layer("1A40 fixed");
+            graticule = Layer("1A40 graticule");
             drum = Layer("1A40 drum");
             aperture = Layer("1A40 eyepiece");
             width = -1;
         }
 
-        internal void Show(float fov, float value, bool use22)
+        internal void Show(float fov, float value, bool use22, bool lit, AmmoType displacedAmmo)
         {
             if (Screen.width <= 0 || Screen.height <= 0 || fov <= 0f)
             {
@@ -170,6 +184,7 @@ namespace T72B1985Mod
                 prior22 = use22;
                 int index = use22 ? 0 : 2;
                 fixedMarks.Setup(drawings[index], s, new Vector2(width, height), false);
+                graticule.Setup(graticules[index], s, new Vector2(width, height), false);
                 drum.Setup(drawings[index + 1], s, Vector2.one * (410f * s), true);
                 aperture.Setup(null, s, new Vector2(width, height), false);
             }
@@ -184,6 +199,18 @@ namespace T72B1985Mod
             }
             else if (Time.deltaTime > 0f)
                 range = Mathf.SmoothDamp(range, value, ref velocity, .13f, Mathf.Infinity, Mathf.Min(Time.deltaTime, .05f));
+            var ink = lit ? Illuminated : Unlit;
+            fixedMarks.SetInk(ink);
+            graticule.SetInk(ink);
+            drum.SetInk(ink);
+            float shift = 0f;
+            if (displacedAmmo != null && range > 0f && BallisticComputerRepository.Instance != null)
+            {
+                float angle = BallisticComputerRepository.Instance.GetSuperelevation(displacedAmmo, range);
+                if (!float.IsNaN(angle) && !float.IsInfinity(angle))
+                    shift = 1000f * s * Mathf.Tan(Mathf.Deg2Rad * angle);
+            }
+            graticule.rectTransform.anchoredPosition = Vector2.down * shift;
             if (drum.gameObject.activeSelf != (value <= DrumMaxRange))
                 drum.gameObject.SetActive(value <= DrumMaxRange);
             drum.rectTransform.localRotation = Quaternion.Euler(0, 0, -DrumAngle(range, use22));
@@ -210,6 +237,14 @@ namespace T72B1985Mod
         Vector4[] lines;
         float scale;
         bool moving;
+        Color32 ink;
+        internal void SetInk(Color32 color)
+        {
+            if (ink.r == color.r && ink.g == color.g && ink.b == color.b && ink.a == color.a)
+                return;
+            ink = color;
+            SetVerticesDirty();
+        }
         internal void Setup(Vector4[] lines, float scale, Vector2 size, bool moving)
         {
             this.lines = lines;
@@ -243,7 +278,7 @@ namespace T72B1985Mod
 
             float offset = moving ? SightDisplay.PivotY : 0f;
             float radius = Mathf.Max(.8f, scale * (moving ? .065f : .05f));
-            Color32 ink = new Color32(23, 24, 22, 220), clear = new Color32(23, 24, 22, 0);
+            Color32 clear = new Color32(ink.r, ink.g, ink.b, 0);
             foreach (var line in lines)
             {
                 var a = new Vector2(line.x, offset - line.y) * scale;

@@ -36,8 +36,6 @@ namespace T72B1985Mod
         Transform originalLaser, originalGate;
         readonly Transform rangefinder;
         OpticSetup daytime, nighttime;
-        Transform tpnMarks;
-        Vector3 marksOrigin;
         sealed class OpticSetup
         {
             readonly UsableOptic optic;
@@ -309,19 +307,6 @@ namespace T72B1985Mod
                 nighttime.Enable(true);
             }
 
-            if (!tpnMarks && night && night.PairedOptic && night.PairedOptic.reticleMesh)
-            {
-                var reticle = night.PairedOptic.reticleMesh;
-                tpnMarks = reticle.transform.Find("FFP/Boresight");
-                if (tpnMarks)
-                {
-                    // The native TPN's fixed drawing has its central chevron
-                    // below the glass centre on its 1000-unit focal plane.
-                    marksOrigin = tpnMarks.localPosition;
-                    tpnMarks.localPosition = marksOrigin + Vector3.up * 4.64f;
-                }
-            }
-
             AlignLaser();
             bool compensate = fcs.StabsActive && fcs.CurrentStabMode == StabilizationMode.Vector && !fcs.FcsFault;
             // Keep the factory elevation interlock, limits and tolerance. Use
@@ -352,9 +337,6 @@ namespace T72B1985Mod
             daytime?.Enable(false);
             nighttime?.Enable(false);
             daytime = nighttime = null;
-            if (tpnMarks)
-                tpnMarks.localPosition = marksOrigin;
-            tpnMarks = null;
             if (!fcs)
                 return;
             EndTracking();

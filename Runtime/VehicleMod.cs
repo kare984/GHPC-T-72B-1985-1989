@@ -14,7 +14,7 @@ using MelonLoader.Utils;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-[assembly: MelonInfo(typeof(T72B1985Mod.VehicleMod), "T-72B 1985/1989", "0.2.3", "T72B1985")]
+[assembly: MelonInfo(typeof(T72B1985Mod.VehicleMod), "T-72B 1985/1989", "0.2.4", "T72B1985")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace T72B1985Mod

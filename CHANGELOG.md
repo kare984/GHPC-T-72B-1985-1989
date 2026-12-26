@@ -1,6 +1,30 @@
 # T-72B 1985 / 1989
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.3](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.3)
+[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.4](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.4)
+
+## v0.2.4
+
+- 1985 和 1989 两车共用一个火控开关。默认 `false` 保留稳相式火控，设为 `true` 使用与游戏 T-72 相同的扰动式火控。调距离时，扰动式的分划上下移动，稳相式的分划保持居中。
+- 两种模式均使用模组的 1A40 分划，微光通道沿用本车的分划和独立照明。选项只在配置文件里生成。
+- 在当前瞄具中按 **分划照明**（`Reticle Illumination`，默认 `I`）切换黑色和亮红色分划。夜间默认点亮，白天默认关闭。各瞄具独立记忆开关状态，按键跟随游戏设置。
+
+先启动一次更新后的游戏，退出后在 `Bin/UserData/MelonPreferences.cfg` 中找到下面这段。只改已有的这一行，保存后重启游戏。
+
+```toml
+["T-72B 1985-1989"]
+"Use Stock T72 Fire Control" = true
+```
+
+- Both model years share one fire control setting. Leave it at `false` for the existing stabilized mode or select `true` for the GHPC T-72’s displaced-reticle behaviour. Changing range moves the graticule vertically in displaced mode and leaves it centred in stabilized mode.
+- Both modes use the mod’s own 1A40 artwork, including the independently lit image intensifier. The switch is in the configuration file.
+- Press **Reticle Illumination** (default `I`) in the active sight to switch between dark and illuminated red markings. Illumination starts on at night and off by day. Each sight remembers its own setting and uses your GHPC key binding.
+
+Start the updated game once, then exit. In `Bin/UserData/MelonPreferences.cfg`, edit the existing line in this section and restart the game.
+
+```toml
+["T-72B 1985-1989"]
+"Use Stock T72 Fire Control" = true
+```
 
 ## v0.2.3
 

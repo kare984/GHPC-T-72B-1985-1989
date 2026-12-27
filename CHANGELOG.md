@@ -1,6 +1,14 @@
 # T-72B 1985 / 1989
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.4](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.4)
+[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.5](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.5)
+
+## v0.2.5
+
+- T-72B 1985 和 1989 的炮塔与火炮随游戏判定的殉爆分离移动，战后回放会切回对应时刻的炮塔位置。
+- 加强两种车体和炮塔的漆面磨损。原有火控、分划和配弹设置保留。
+
+- The T-72B 1985 and 1989 turrets and guns now follow a detached turret during a cook-off and return to the correct pose in the after-action review.
+- Both tanks gain wear on painted surfaces. Existing fire control, reticle and ammunition settings are preserved.
 
 ## v0.2.4
 

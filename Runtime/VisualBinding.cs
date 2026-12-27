@@ -61,6 +61,7 @@ namespace T72B1985Mod
         int inspectionRendererCount = -1;
         int detachedCount = -1;
         float firstYaw, firstPitch;
+        TurretSeparation separation;
         string driver = "rig";
         internal NativeHitMask HitMask => nativeHits;
         public int NativeCount => hidden.Count;
@@ -104,6 +105,12 @@ namespace T72B1985Mod
             Dress();
             stations.Step();
             RoofStation.Attach(vehicle, rig["bone_mg_aa_h_01"].joint, rig["bone_mg_aa_v_01"].joint, rig["emtr_mg_aa_flame_01"].joint, "NSVT", "roll_11", "roll_12");
+            foreach (var part in owner.GetComponentsInChildren<GHPC.Effects.DetachableParent>(true))
+                if (part.Transform == nativeTurret && nativeTurret != null)
+                {
+                    separation = new TurretSeparation(owner, part, rig);
+                    break;
+                }
             ready = true;
         }
 
@@ -245,7 +252,7 @@ namespace T72B1985Mod
 
         void Pose(bool initial)
         {
-            if (nativeTurret == null || nativeGun == null)
+            if (separation?.InFlight == true || nativeTurret == null || nativeGun == null)
                 return;
             float yaw = nativeTurret.localEulerAngles.y;
             float pitch = nativeGun.localEulerAngles.x;
@@ -272,7 +279,7 @@ namespace T72B1985Mod
 
         internal void BeforeFire()
         {
-            if (!ready || !isActiveAndEnabled || !nativeTurret || !nativeGun || !model || !vehicle)
+            if (!ready || separation?.InFlight == true || !isActiveAndEnabled || !nativeTurret || !nativeGun || !model || !vehicle)
                 return;
             upper.PoseWeapon(nativeTurret.localEulerAngles.y, nativeGun.forward);
             stations?.Align();
@@ -290,6 +297,7 @@ namespace T72B1985Mod
 
             try
             {
+                separation?.Sync();
                 if (Time.unscaledTime >= nextScan)
                     Refresh();
                 HideOriginals();
@@ -300,6 +308,7 @@ namespace T72B1985Mod
                 left.UpdateHits(gameHits);
                 right.UpdateHits(gameHits);
                 Pose(false);
+                separation?.RecordPose();
                 stations?.Step();
                 fuel?.Step();
                 gameHits?.StepInterior(nativeHits);
@@ -374,6 +383,7 @@ namespace T72B1985Mod
         void OnDestroy()
         {
             ready = false;
+            separation?.Dispose();
             stations?.Release();
             lights?.Release();
             smoke?.Release();

@@ -19,6 +19,7 @@ namespace T72B1985Mod
     {
         sealed class Holder
         {
+            internal Rigidbody body;
             internal GameObject root;
             internal Transform follow;
         }
@@ -201,8 +202,26 @@ namespace T72B1985Mod
                 root = root,
                 follow = target
             };
+            h.body = rb;
             holders.Add(target, h);
             return h;
+        }
+
+        internal void SyncBodies()
+        {
+            // Updating the independent kinematic bodies directly makes their
+            // shapes queryable immediately, without a global SyncTransforms.
+            foreach (var h in holders.Values)
+                if (h.body && h.follow)
+                {
+                    var p = h.follow.position;
+                    var q = h.follow.rotation;
+                    // Rigidbody setters update the physics scene, while GHPC
+                    // also reads the Transform directly during a hit.
+                    h.root.transform.SetPositionAndRotation(p, q);
+                    h.body.position = p;
+                    h.body.rotation = q;
+                }
         }
 
         internal void Step()

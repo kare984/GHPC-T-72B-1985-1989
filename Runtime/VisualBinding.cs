@@ -277,6 +277,14 @@ namespace T72B1985Mod
             }
         }
 
+        internal void BeforeRoundBatch()
+        {
+            if (!ready || gameHits == null || !model || !vehicle) return;
+            if (separation?.InFlight != true && nativeTurret && nativeGun)
+                upper.PoseWeapon(nativeTurret.localEulerAngles.y, nativeGun.forward);
+            gameHits.SyncBodies();
+        }
+
         internal void BeforeFire()
         {
             if (!ready || separation?.InFlight == true || !isActiveAndEnabled || !nativeTurret || !nativeGun || !model || !vehicle)

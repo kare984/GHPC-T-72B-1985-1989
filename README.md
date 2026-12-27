@@ -1,15 +1,14 @@
 # T-72B 1985 / 1989 for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.5 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.5/T-72B-1985-1989-0.2.5-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.6 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.6/T-72B-1985-1989-0.2.6-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
 
-**v0.2.5**
+**v0.2.6**
 
-- The T-72B 1985 and 1989 turrets and guns now follow a detached turret during a cook-off and return to the correct pose in the after-action review.
-- Both tanks gain wear on painted surfaces. Existing fire control, reticle and ammunition settings are preserved.
+- Hitboxes now follow hull and turret movement before the game checks each batch of impacts. This fixes a one-frame delay. Armor values, damage rules and ammunition settings are unchanged.
 
 Choose either T-72B in the vehicle showcase or the mission customizer, or put both in the same platoon. The 1985 carries rows of Kontakt-1 blocks. The 1989 has the wedge-shaped Kontakt-5 array. Each vehicle tracks its own rounds, smoke grenades and internal damage.
 
-[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.5/docs/images/pair-summer-4k.png)
+[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-summer-4k.png)
 
 *1989 on the left, 1985 on the right. Select the photo above for the original 3840 × 2160 PNG.*
 
@@ -22,7 +21,7 @@ The two vehicles now use the configuration file for loadouts and replacement cha
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC. Start the game once and close it.
-2. Download [T-72B-1985-1989-0.2.5-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.5/T-72B-1985-1989-0.2.5-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
+2. Download [T-72B-1985-1989-0.2.6-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.6/T-72B-1985-1989-0.2.6-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
 3. Start GHPC and look for **T-72B 1985** and **T-72B 1989**. Keep the historical `T72B1985` filename and folder name. Both years use them.
 
 ```text
@@ -68,11 +67,11 @@ Launch GHPC once, close it and edit `["T-72B 1985-1989"]` in `Bin/UserData/Melon
 
 ### 1985 · Kontakt-1
 
-[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.5/docs/images/pair-1985-4k.png)
+[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-1985-4k.png)
 
 ### 1989 · Kontakt-5
 
-[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.5/docs/images/pair-1989-4k.png)
+[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-1989-4k.png)
 
 ## X-ray view
 
@@ -93,7 +92,7 @@ Launch GHPC once, close it and edit `["T-72B 1985-1989"]` in `Bin/UserData/Melon
 
 ## Seasonal camouflage
 
-[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.5/docs/images/pair-winter-4k.png)
+[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-winter-4k.png)
 
 Winter whitewash leaves the base paint visible. The net panels follow each hull and turret, with cutouts for the hatches, ejection port and left rear exhaust. They hide in X-ray view.
 

@@ -1,6 +1,12 @@
 # T-72B 1985 / 1989
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.5](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.5)
+[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.6](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.6)
+
+## v0.2.6
+
+- 车辆行驶和转塔时，在游戏处理弹丸前同步受击模型，修复命中位置滞后一帧的问题。装甲参数、伤害规则和配弹保持不变。
+
+- Hitboxes now follow hull and turret movement before the game checks each batch of impacts. This fixes a one-frame delay. Armor values, damage rules and ammunition settings are unchanged.
 
 ## v0.2.5
 

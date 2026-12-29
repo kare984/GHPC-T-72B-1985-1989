@@ -1,6 +1,14 @@
 # T-72B 1985 / 1989
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.6](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.6)
+[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.7](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.7)
+
+## v0.2.7
+
+- 多辆车同时出场时，各车错开检查模型的时间。观察、射击和查看内构时，游戏只复查本次重新启用的那组碰撞体。
+- 弹药模型被游戏回收再用时会解除原车的隐藏状态。装甲、配弹、伤害和原有配置保持不变。
+
+- Vehicles now stagger periodic model checks. When a sight, shot or inspection activates a group of colliders, only that group needs a fresh check.
+- Reused ammunition models shed the previous vehicle’s visibility settings. Armor, loadouts, damage and preferences are unchanged.
 
 ## v0.2.6
 

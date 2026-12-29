@@ -1,14 +1,15 @@
 # T-72B 1985 / 1989 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.6 完整包](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.6/T-72B-1985-1989-0.2.6-full.zip) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+[English](README.md) · [下载 v0.2.7 完整包](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.7/T-72B-1985-1989-0.2.7-full.zip) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
 
-**v0.2.6**
+**v0.2.7**
 
-- 车辆行驶和转塔时，在游戏处理弹丸前同步受击模型，修复命中位置滞后一帧的问题。装甲参数、伤害规则和配弹保持不变。
+- 多辆车同时出场时，各车错开检查模型的时间。观察、射击和查看内构时，游戏只复查本次重新启用的那组碰撞体。
+- 弹药模型被游戏回收再用时会解除原车的隐藏状态。装甲、配弹、伤害和原有配置保持不变。
 
 一个模组里有两辆能分别选择的 T-72B。1985 型的炮塔正面铺着成排的接触一，1989 型换成了楔形接触五。两车可以并肩出现在同一关卡，各自记录弹药、烟雾弹和内部损伤。
 
-[![春夏靶场合影，左侧为 T-72B 1989，右侧为 T-72B 1985](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-summer-4k.png)
+[![春夏靶场合影，左侧为 T-72B 1989，右侧为 T-72B 1985](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-summer-4k.png)
 
 *左为 1989，右为 1985。点击上方合影可查看 3840 × 2160 的 PNG 原图。*
 
@@ -21,7 +22,7 @@
 在 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1` 上测试。
 
 1. 先为游戏安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，确认游戏能正常启动后退出。
-2. 下载 [T-72B-1985-1989-0.2.6-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.6/T-72B-1985-1989-0.2.6-full.zip)，将里面的 `Mods` 合并到 `GHPC.exe` 所在的 `Bin`。首次安装与升级使用同一份完整包，更新时覆盖同名文件。把备份移到 `Mods` 外面。
+2. 下载 [T-72B-1985-1989-0.2.7-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.7/T-72B-1985-1989-0.2.7-full.zip)，将里面的 `Mods` 合并到 `GHPC.exe` 所在的 `Bin`。首次安装与升级使用同一份完整包，更新时覆盖同名文件。把备份移到 `Mods` 外面。
 3. 打开展示场或任务自定义，分别选择 **T-72B 1985** 和 **T-72B 1989**。两个年份共用原有目录名 `T72B1985`，保留原名即可。
 
 ```text
@@ -67,11 +68,11 @@ Bin/
 
 ### 1985 · 接触一
 
-[![1985 型炮塔、接触一和 NSVT 近景，拆下伪装网](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-1985-4k.png)
+[![1985 型炮塔、接触一和 NSVT 近景，拆下伪装网](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-1985-4k.png)
 
 ### 1989 · 接触五
 
-[![1989 型炮塔、接触五和 NSVT 近景，拆下伪装网](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-1989-4k.png)
+[![1989 型炮塔、接触五和 NSVT 近景，拆下伪装网](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-1989-4k.png)
 
 ## 内构视图
 
@@ -92,7 +93,7 @@ Bin/
 
 ## 季节外观
 
-[![靶场雪地实拍，左侧 1989，右侧 1985，均使用雪地伪装网和冬季涂装](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.6/docs/images/pair-winter-4k.png)
+[![靶场雪地实拍，左侧 1989，右侧 1985，均使用雪地伪装网和冬季涂装](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-winter-4k.png)
 
 进入雪地后，斑驳白灰涂装会保留部分车身底色。春夏和冬季网片分别适配两车的炮塔和车体，为舱盖、抛壳口和左后排气口留空。查看内构时自动隐藏网片。
 

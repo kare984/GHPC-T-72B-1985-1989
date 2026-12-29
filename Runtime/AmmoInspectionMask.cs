@@ -22,15 +22,15 @@ namespace T72B1985Mod
             public Transform slot;
             public bool off;
         }
-
         sealed class OriginalHit
         {
             public Transform slot;
             public bool enabled;
         }
-
-        static AmmoInspectionMask active;
+        static readonly HashSet<AmmoInspectionMask> all = new HashSet<AmmoInspectionMask>();
         static bool installed;
+        static readonly Dictionary<Collider, AmmoInspectionMask> byHit = new Dictionary<Collider, AmmoInspectionMask>();
+        static readonly Dictionary<Renderer, AmmoInspectionMask> byRenderer = new Dictionary<Renderer, AmmoInspectionMask>();
         readonly Vehicle owner;
         readonly Transform replacement;
         readonly HashSet<GameAmmoRack> racks = new HashSet<GameAmmoRack>();
@@ -42,45 +42,42 @@ namespace T72B1985Mod
         static readonly System.Reflection.FieldInfo groupMembers = AccessTools.Field(typeof(RaycastColliderGroup), "childColliders");
         int reported = -1;
         int reportedHits = -1;
+
         internal static void Install(HarmonyLib.Harmony harmony)
         {
             if (installed)
                 return;
             try
             {
-                var method = AccessTools.Method(typeof(GameAmmoRack), "SpawnVisualPrefab", new[] { typeof(GameObject), typeof(Transform), typeof(AmmoType) });
+                var method = AccessTools.Method(typeof(GameAmmoRack), "SpawnVisualPrefab",
+                    new[] { typeof(GameObject), typeof(Transform), typeof(AmmoType) });
                 var enable = AccessTools.Method(typeof(RaycastColliderGroup), "EnableChildren");
                 if (method == null || method.ReturnType != typeof(GameObject))
                     throw new MissingMethodException("AmmoRack.SpawnVisualPrefab");
                 if (enable == null || enable.ReturnType != typeof(bool) || groupState == null || groupMembers == null)
                     throw new MissingMethodException("RaycastColliderGroup.EnableChildren/state");
                 harmony.Patch(method, postfix: new HarmonyMethod(typeof(AmmoInspectionMask), nameof(AfterSpawn)));
-                harmony.Patch(enable, postfix: new HarmonyMethod(typeof(AmmoInspectionMask), nameof(AfterEnableChildren)));
+                harmony.Patch(enable, prefix: new HarmonyMethod(typeof(AmmoInspectionMask), nameof(BeforeEnableChildren)), postfix: new HarmonyMethod(typeof(AmmoInspectionMask), nameof(AfterEnableChildren)));
                 installed = true;
                 MelonLogger.Msg("[T72B1985] ammo visual and hit proxy filters ready");
             }
-            catch (Exception e)
-            {
-                MelonLogger.Warning("[T72B1985] ammo visual spawn filter unavailable: " + e.Message);
-            }
+            catch (Exception e) { MelonLogger.Warning("[T72B1985] ammo visual spawn filter unavailable: " + e.Message); }
         }
-
         internal AmmoInspectionMask(Vehicle vehicle, Transform model)
         {
             owner = vehicle;
             replacement = model;
-            active?.Release();
-            active = this;
+
+            all.Add(this);
             RefreshRacks();
         }
-
         bool Peer(Transform t)
         {
             var v = t ? t.GetComponentInParent<Vehicle>(true) : null;
             return v && v != owner;
         }
-
-        bool OwnedRack(GameAmmoRack r) => r && !Peer(r.transform) && (racks.Contains(r) || r.GetComponentInParent<Vehicle>(true) == owner);
+        bool OwnedRack(GameAmmoRack r) => r && !Peer(r.transform) &&
+            (racks.Contains(r) || r.GetComponentInParent<Vehicle>(true) == owner);
         void RefreshRacks()
         {
             if (!owner)
@@ -95,10 +92,15 @@ namespace T72B1985Mod
                 if (r && !Peer(r.transform))
                     racks.Add(r);
         }
-
-        internal static bool IsAmmoHierarchy(Renderer r) => r && (r.GetComponentInParent<AmmoStoredVisual>(true) != null || r.GetComponentInParent<AmmoVisualPlaceholder>(true) != null);
-        bool Valid(Renderer r, Transform slot) => owner && replacement && slot && r && r.transform.IsChildOf(slot) && !r.transform.IsChildOf(replacement) && !Peer(slot) && !Peer(r.transform) && !(r is ParticleSystemRenderer) && !(r is TrailRenderer);
-        bool ValidHit(Collider c, Transform slot) => owner && replacement && slot && c && c.gameObject.layer == CodeUtils.LAYER_INDEX_RAYCAST_ONLY && c.transform.IsChildOf(slot) && !c.transform.IsChildOf(replacement) && !Peer(slot) && !Peer(c.transform);
+        internal static bool IsAmmoHierarchy(Renderer r) => r &&
+            (r.GetComponentInParent<AmmoStoredVisual>(true) != null ||
+             r.GetComponentInParent<AmmoVisualPlaceholder>(true) != null);
+        bool Valid(Renderer r, Transform slot) => owner && replacement && slot && r &&
+            r.transform.IsChildOf(slot) && !r.transform.IsChildOf(replacement) &&
+            !Peer(slot) && !Peer(r.transform) && !(r is ParticleSystemRenderer) && !(r is TrailRenderer);
+        bool ValidHit(Collider c, Transform slot) => owner && replacement && slot && c &&
+            c.gameObject.layer == CodeUtils.LAYER_INDEX_RAYCAST_ONLY &&
+            c.transform.IsChildOf(slot) && !c.transform.IsChildOf(replacement) && !Peer(slot) && !Peer(c.transform);
         void AddHitRoot(Transform root, Transform slot, Dictionary<Collider, Transform> found)
         {
             if (!root || !slot || !root.IsChildOf(slot) || Peer(root) || Peer(slot))
@@ -107,7 +109,6 @@ namespace T72B1985Mod
                 if (ValidHit(c, slot))
                     found[c] = slot;
         }
-
         void AddPairHits(Transform slot, Dictionary<Collider, Transform> found)
         {
             if (!slot || Peer(slot))
@@ -126,7 +127,6 @@ namespace T72B1985Mod
                     AddHitRoot(visual.ChargeVisual, paired, found);
             }
         }
-
         Dictionary<Collider, Transform> CollectHits()
         {
             var found = new Dictionary<Collider, Transform>();
@@ -141,21 +141,21 @@ namespace T72B1985Mod
                     if (placeholder)
                         AddPairHits(placeholder.transform, found);
             }
-
             return found;
         }
-
         void TrackHit(Collider c, Transform slot)
         {
             if (!ValidHit(c, slot))
                 return;
+            if (byHit.TryGetValue(c, out var previous) && previous != this)
+                previous.ForgetHit(c);
+            byHit[c] = this;
             if (!suppressedHits.TryGetValue(c, out var original))
                 suppressedHits.Add(c, original = new OriginalHit { enabled = c.enabled });
             original.slot = slot;
             if (c.enabled)
                 c.enabled = false;
         }
-
         void ForgetHit(Collider c)
         {
             if (!suppressedHits.TryGetValue(c, out var original))
@@ -166,18 +166,18 @@ namespace T72B1985Mod
                 // collider group. Respect that group's current state on release.
                 bool enabled = original.enabled;
                 for (var t = c.transform; t; t = t.parent)
-                    if (t.TryGetComponent<RaycastColliderGroup>(out var group) && groupMembers?.GetValue(group)is List<Collider> members && members.Contains(c) && groupState?.GetValue(group)is RaycastColliderGroup.State state)
+                    if (t.TryGetComponent<RaycastColliderGroup>(out var group) &&
+                        groupMembers?.GetValue(group) is List<Collider> members && members.Contains(c) &&
+                        groupState?.GetValue(group) is RaycastColliderGroup.State state)
                     {
                         enabled = state == RaycastColliderGroup.State.Enabled;
                         break;
                     }
-
                 c.enabled = enabled;
             }
-
             suppressedHits.Remove(c);
+            byHit.Remove(c);
         }
-
         void RefreshHits()
         {
             var current = CollectHits();
@@ -196,28 +196,36 @@ namespace T72B1985Mod
                 MelonLogger.Msg("[T72B1985] native ammo game hit proxies suppressed=" + reportedHits);
             }
         }
-
         void StepHits()
         {
             staleHits.Clear();
             foreach (var entry in suppressedHits)
-                if (!ValidHit(entry.Key, entry.Value.slot))
-                    staleHits.Add(entry.Key);
-                else if (entry.Key.enabled)
-                    entry.Key.enabled = false;
-            foreach (var c in staleHits)
-                ForgetHit(c);
+            {
+                var c = entry.Key;
+                if (!c) staleHits.Add(c);
+                else if (c.enabled)
+                {
+                    if (ValidHit(c, entry.Value.slot)) c.enabled = false;
+                    else staleHits.Add(c);
+                }
+            }
+            foreach (var c in staleHits) ForgetHit(c);
             staleHits.Clear();
         }
-
-        static void AfterEnableChildren()
+        static void BeforeEnableChildren(RaycastColliderGroup.State ___currentState, out bool __state)
         {
-            // GHPC explicitly re-enables its raycast proxy layer before queries.
-            // Only re-mask tracked native round/charge proxies of this vehicle.
-            if (active != null)
-                active.StepHits();
+            __state = ___currentState != RaycastColliderGroup.State.Enabled;
         }
-
+        static void AfterEnableChildren(bool __state, List<Collider> ___childColliders)
+        {
+            if (!__state || byHit.Count == 0 || ___childColliders == null) return;
+            foreach (var c in ___childColliders)
+            {
+                if (!c || !byHit.TryGetValue(c, out var mask)) continue;
+                if (mask.ValidHit(c, mask.suppressedHits[c].slot)) c.enabled = false;
+                else mask.ForgetHit(c);
+            }
+        }
         void AddSlot(Transform slot, Dictionary<Renderer, Transform> found)
         {
             if (!slot || Peer(slot))
@@ -226,14 +234,12 @@ namespace T72B1985Mod
                 if (Valid(r, slot))
                     found[r] = slot;
         }
-
         void AddPair(Transform slot, Dictionary<Renderer, Transform> found)
         {
             AddSlot(slot, found);
             if (slot && slot.TryGetComponent<AmmoVisualPlaceholder>(out var p))
                 AddSlot(p.PairedChargeSlot, found);
         }
-
         internal Dictionary<Renderer, Transform> Collect()
         {
             RefreshRacks();
@@ -250,21 +256,21 @@ namespace T72B1985Mod
                     if (placeholder)
                         AddPair(placeholder.transform, found);
             }
-
             return found;
         }
-
         void Track(Renderer r, Transform slot)
         {
             if (!Valid(r, slot))
                 return;
+            if (byRenderer.TryGetValue(r, out var previous) && previous != this)
+                previous.Forget(r);
+            byRenderer[r] = this;
             if (!hidden.TryGetValue(r, out var original))
                 hidden.Add(r, original = new Original { off = r.forceRenderingOff });
             original.slot = slot;
             if (!r.forceRenderingOff)
                 r.forceRenderingOff = true;
         }
-
         void Forget(Renderer r)
         {
             if (!hidden.TryGetValue(r, out var original))
@@ -272,8 +278,8 @@ namespace T72B1985Mod
             if (r)
                 r.forceRenderingOff = original.off;
             hidden.Remove(r);
+            byRenderer.Remove(r);
         }
-
         internal void Refresh(Dictionary<Renderer, Transform> current)
         {
             stale.Clear();
@@ -292,35 +298,58 @@ namespace T72B1985Mod
                 MelonLogger.Msg("[T72B1985] ammo visual renderers suppressed=" + reported + " racks=" + racks.Count);
             }
         }
-
         internal void Step()
         {
             stale.Clear();
             foreach (var entry in hidden)
-                if (!Valid(entry.Key, entry.Value.slot))
-                    stale.Add(entry.Key);
-                else if (!entry.Key.forceRenderingOff)
-                    entry.Key.forceRenderingOff = true;
+            {
+                var r = entry.Key;
+                if (!r) stale.Add(r);
+                else if (!r.forceRenderingOff)
+                {
+                    if (Valid(r, entry.Value.slot)) r.forceRenderingOff = true;
+                    else stale.Add(r);
+                }
+            }
             foreach (var r in stale)
                 Forget(r);
             stale.Clear();
             StepHits();
         }
-
         static void AfterSpawn(GameAmmoRack __instance, Transform __1, GameObject __result)
         {
-            if (active == null || !__result)
+            if (!__result)
                 return;
             try
             {
-                active.HandleSpawn(__instance, __1, __result);
+                // The native pool may hand a visual to another vehicle. Release its
+                // old flags first, even if the new rack belongs to an unmodified tank.
+                ReleasePooled(__result);
+                if (__result.TryGetComponent<AmmoStoredVisual>(out var round) && round.ChargeVisual)
+                    ReleasePooled(round.ChargeVisual.gameObject);
+                foreach (var mask in all)
+                    if (mask.OwnedRack(__instance))
+                    {
+                        mask.HandleSpawn(__instance, __1, __result);
+                        break;
+                    }
             }
-            catch (Exception e)
-            {
-                MelonLogger.Warning("[T72B1985] ammo visual callback: " + e.Message);
-            }
+            catch (Exception e) { MelonLogger.Warning("[T72B1985] ammo visual callback: " + e.Message); }
         }
-
+        static readonly List<Renderer> pooledRenderers = new List<Renderer>();
+        static readonly List<Collider> pooledColliders = new List<Collider>();
+        static void ReleasePooled(GameObject root)
+        {
+            if (all.Count == 0 || (byRenderer.Count == 0 && byHit.Count == 0)) return;
+            root.GetComponentsInChildren(true, pooledRenderers);
+            foreach (var r in pooledRenderers)
+                if (r && byRenderer.TryGetValue(r, out var old)) old.Forget(r);
+            pooledRenderers.Clear();
+            root.GetComponentsInChildren(true, pooledColliders);
+            foreach (var c in pooledColliders)
+                if (c && byHit.TryGetValue(c, out var previous)) previous.ForgetHit(c);
+            pooledColliders.Clear();
+        }
         internal void HandleSpawn(GameAmmoRack rack, Transform slot, GameObject spawned)
         {
             if (!spawned)
@@ -339,33 +368,21 @@ namespace T72B1985Mod
             }
             else
             {
-                // A recycled object assigned to another vehicle must inherit none
-                // of our visibility overrides. Only restore entries we own.
-                foreach (var r in spawned.GetComponentsInChildren<Renderer>(true))
-                    Forget(r);
-                foreach (var c in spawned.GetComponentsInChildren<Collider>(true))
-                    ForgetHit(c);
+                ReleasePooled(spawned);
                 if (spawned.TryGetComponent<AmmoStoredVisual>(out var visual) && visual.ChargeVisual)
-                {
-                    foreach (var r in visual.ChargeVisual.GetComponentsInChildren<Renderer>(true))
-                        Forget(r);
-                    foreach (var c in visual.ChargeVisual.GetComponentsInChildren<Collider>(true))
-                        ForgetHit(c);
-                }
-
-                Step();
+                    ReleasePooled(visual.ChargeVisual.gameObject);
             }
         }
-
         internal int Count => hidden.Count;
         internal int HitCount => suppressedHits.Count;
-
         internal bool OwnsHit(Collider c) => suppressedHits.ContainsKey(c);
         internal void Release()
         {
             foreach (var entry in hidden)
-                if (entry.Key)
-                    entry.Key.forceRenderingOff = entry.Value.off;
+            {
+                byRenderer.Remove(entry.Key);
+                if (entry.Key) entry.Key.forceRenderingOff = entry.Value.off;
+            }
             staleHits.Clear();
             staleHits.AddRange(suppressedHits.Keys);
             foreach (var c in staleHits)
@@ -374,8 +391,7 @@ namespace T72B1985Mod
             hidden.Clear();
             racks.Clear();
             stale.Clear();
-            if (ReferenceEquals(active, this))
-                active = null;
+            all.Remove(this);
         }
     }
 }

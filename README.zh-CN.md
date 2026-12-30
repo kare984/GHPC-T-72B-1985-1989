@@ -1,15 +1,16 @@
 # T-72B 1985 / 1989 · Gunner, HEAT, PC!
 
-[English](README.md) · [下载 v0.2.7 完整包](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.7/T-72B-1985-1989-0.2.7-full.zip) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+[English](README.md) · [下载 v0.2.8 完整包](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.8/T-72B-1985-1989-0.2.8-full.zip) · [更新记录](CHANGELOG.md) · [反馈问题](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
 
-**v0.2.7**
+**v0.2.8**
 
-- 多辆车同时出场时，各车错开检查模型的时间。观察、射击和查看内构时，游戏只复查本次重新启用的那组碰撞体。
-- 弹药模型被游戏回收再用时会解除原车的隐藏状态。装甲、配弹、伤害和原有配置保持不变。
+- 两款 T-72B 的扰动式 1A40 炮镜补回红色测距圈。测距前先用圈心对准目标。射击分划随距离移动，红圈始终指示本车的激光方向。
+- 测距后红圈短暂变暗，仍保留轮廓，待测距灯恢复后重新点亮。稳相式显示和火控选项保持原样。
+- 扰动式下用主炮成功测距后，继续手动跟踪，主炮自动拉水平提前量。白光和微光镜里的分划都不左右移动。
 
 一个模组里有两辆能分别选择的 T-72B。1985 型的炮塔正面铺着成排的接触一，1989 型换成了楔形接触五。两车可以并肩出现在同一关卡，各自记录弹药、烟雾弹和内部损伤。
 
-[![春夏靶场合影，左侧为 T-72B 1989，右侧为 T-72B 1985](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-summer-4k.png)
+[![春夏靶场合影，左侧为 T-72B 1989，右侧为 T-72B 1985](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-summer-4k.png)
 
 *左为 1989，右为 1985。点击上方合影可查看 3840 × 2160 的 PNG 原图。*
 
@@ -22,7 +23,7 @@
 在 Windows x64、GHPC `0.1.0-alpha+20261222` 和 MelonLoader `0.7.1` 上测试。
 
 1. 先为游戏安装 [MelonLoader](https://github.com/LavaGang/MelonLoader/releases)，确认游戏能正常启动后退出。
-2. 下载 [T-72B-1985-1989-0.2.7-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.7/T-72B-1985-1989-0.2.7-full.zip)，将里面的 `Mods` 合并到 `GHPC.exe` 所在的 `Bin`。首次安装与升级使用同一份完整包，更新时覆盖同名文件。把备份移到 `Mods` 外面。
+2. 下载 [T-72B-1985-1989-0.2.8-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.8/T-72B-1985-1989-0.2.8-full.zip)，将里面的 `Mods` 合并到 `GHPC.exe` 所在的 `Bin`。首次安装与升级使用同一份完整包，更新时覆盖同名文件。把备份移到 `Mods` 外面。
 3. 打开展示场或任务自定义，分别选择 **T-72B 1985** 和 **T-72B 1989**。两个年份共用原有目录名 `T72B1985`，保留原名即可。
 
 ```text
@@ -40,7 +41,10 @@ Bin/
 
 ## 火控选择与分划照明
 
+![两款 1A40 炮镜测距前后的红圈位置](docs/images/ranging-ring.png)
+
 - 1985 和 1989 两车共用一个火控开关。默认 `false` 保留稳相式火控，设为 `true` 使用与游戏 T-72 相同的扰动式火控。调距离时，扰动式的分划上下移动，稳相式的分划保持居中。
+- 扰动式的白光、微光炮镜都显示测距圈。每辆车的红圈位置可能不同。再次测距仍用圈心对准目标，射击分划尖角会随距离移动。
 - 两种模式均使用模组的 1A40 分划，微光通道沿用本车的分划和独立照明。选项只在配置文件里生成。
 - 在当前瞄具中按 **分划照明**（`Reticle Illumination`，默认 `I`）切换黑色和亮红色分划。夜间默认点亮，白天默认关闭。各瞄具独立记忆开关状态，按键跟随游戏设置。
 
@@ -68,11 +72,11 @@ Bin/
 
 ### 1985 · 接触一
 
-[![1985 型炮塔、接触一和 NSVT 近景，拆下伪装网](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-1985-4k.png)
+[![1985 型炮塔、接触一和 NSVT 近景，拆下伪装网](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-1985-4k.png)
 
 ### 1989 · 接触五
 
-[![1989 型炮塔、接触五和 NSVT 近景，拆下伪装网](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-1989-4k.png)
+[![1989 型炮塔、接触五和 NSVT 近景，拆下伪装网](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-1989-4k.png)
 
 ## 内构视图
 
@@ -85,6 +89,7 @@ Bin/
 | 默认操作 | 游戏内效果 |
 | --- | --- |
 | `F`、`Shift` | 在主炮、并列 PKT、车顶 NSVT 之间切换，再使用当前武器的瞄具。 |
+| 扰动式下测距跟踪 | 稳定器开启时，选主炮和支持提前量的非制导弹药。用红圈测距后，用射击分划持续跟住目标。分划只随距离上下调整，主炮自动向跟踪方向偏转。停止跟踪后提前量逐渐回零。清除提前量、手调距离或换武器后，需重新测距。 |
 | 稳相式下测距跟踪 | 保持稳定器开启，用主炮或并列 PKT 持续跟随目标。游戏会按转向更新水平提前量。用清除提前量（Dump Lead）、手调距离或切换武器后，重新测距即可。制导弹和车顶 NSVT 不使用此功能。 |
 | 主炮下按 `C` | 切换带窗框的炮手观察窗。两车都用 1A40，有微光夜视，无热成像。 |
 | 车长或第三人称下选 NSVT | 按住“平滑瞄准”（Smooth Aim，默认鼠标右键）拖动枪架，松开后自由观察。枪架无稳定器，可以手动转到侧后方让出视野。`Shift` 打开 K-10T，供弹 50 + 500。 |
@@ -93,7 +98,7 @@ Bin/
 
 ## 季节外观
 
-[![靶场雪地实拍，左侧 1989，右侧 1985，均使用雪地伪装网和冬季涂装](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-winter-4k.png)
+[![靶场雪地实拍，左侧 1989，右侧 1985，均使用雪地伪装网和冬季涂装](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-winter-4k.png)
 
 进入雪地后，斑驳白灰涂装会保留部分车身底色。春夏和冬季网片分别适配两车的炮塔和车体，为舱盖、抛壳口和左后排气口留空。查看内构时自动隐藏网片。
 

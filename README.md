@@ -1,15 +1,16 @@
 # T-72B 1985 / 1989 for Gunner, HEAT, PC!
 
-[简体中文](README.zh-CN.md) · [Download v0.2.7 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.7/T-72B-1985-1989-0.2.7-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
+[简体中文](README.zh-CN.md) · [Download v0.2.8 in full](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.8/T-72B-1985-1989-0.2.8-full.zip) · [Release notes](CHANGELOG.md) · [Report an issue](https://github.com/kare984/GHPC-T-72B-1985-1989/issues)
 
-**v0.2.7**
+**v0.2.8**
 
-- Vehicles now stagger periodic model checks. When a sight, shot or inspection activates a group of colliders, only that group needs a fresh check.
-- Reused ammunition models shed the previous vehicle’s visibility settings. Armor, loadouts, damage and preferences are unchanged.
+- Both T-72B models now show the small red laser ring in the 1A40 sight when using displaced fire control. Centre the ring on the target before ranging. It follows each vehicle’s own rangefinder while the black aiming marks move with range.
+- A dim outline stays visible while the laser lamp resets. The stabilized mode and the existing fire control setting are unchanged.
+- In displaced mode, lase with the main gun and keep tracking manually. The gun takes horizontal lead while the graticule stays horizontally fixed in both day and night sights.
 
 Choose either T-72B in the vehicle showcase or the mission customizer, or put both in the same platoon. The 1985 carries rows of Kontakt-1 blocks. The 1989 has the wedge-shaped Kontakt-5 array. Each vehicle tracks its own rounds, smoke grenades and internal damage.
 
-[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-summer-4k.png)
+[![T-72B 1989 on the left and T-72B 1985 on the right in woodland netting](docs/images/pair-summer.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-summer-4k.png)
 
 *1989 on the left, 1985 on the right. Select the photo above for the original 3840 × 2160 PNG.*
 
@@ -22,7 +23,7 @@ The two vehicles now use the configuration file for loadouts and replacement cha
 Tested on Windows x64 with GHPC `0.1.0-alpha+20261222` and MelonLoader `0.7.1`.
 
 1. Install [MelonLoader](https://github.com/LavaGang/MelonLoader/releases) for GHPC. Start the game once and close it.
-2. Download [T-72B-1985-1989-0.2.7-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.7/T-72B-1985-1989-0.2.7-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
+2. Download [T-72B-1985-1989-0.2.8-full.zip](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/download/v0.2.8/T-72B-1985-1989-0.2.8-full.zip) for a new install or an upgrade. Merge its `Mods` folder into the `Bin` folder next to `GHPC.exe`. Replace matching files. Keep backups outside `Mods`.
 3. Start GHPC and look for **T-72B 1985** and **T-72B 1989**. Keep the historical `T72B1985` filename and folder name. Both years use them.
 
 ```text
@@ -40,7 +41,10 @@ To uninstall, close GHPC and remove only the DLL and matching folder shown above
 
 ## Fire control and reticle illumination
 
+![Rangefinder ring before and after ranging on both T-72B variants](docs/images/ranging-ring.png)
+
 - Both model years share one fire control setting. Leave it at `false` for the existing stabilized mode or select `true` for the GHPC T-72’s displaced-reticle behaviour. Changing range moves the graticule vertically in displaced mode and leaves it centred in stabilized mode.
+- The red ring marks the laser direction in the daytime and image intensifier channels. Its position can differ between vehicles. Use the ring again for the next reading, even if the chevron has moved.
 - Both modes use the mod’s own 1A40 artwork, including the independently lit image intensifier. The switch is in the configuration file.
 - Press **Reticle Illumination** (default `I`) in the active sight to switch between dark and illuminated red markings. Illumination starts on at night and off by day. Each sight remembers its own setting and uses your GHPC key binding.
 
@@ -68,11 +72,11 @@ Launch GHPC once, close it and edit `["T-72B 1985-1989"]` in `Bin/UserData/Melon
 
 ### 1985 · Kontakt-1
 
-[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-1985-4k.png)
+[![The 1985 turret with the net removed, showing Kontakt-1 and the NSVT](docs/images/pair-1985.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-1985-4k.png)
 
 ### 1989 · Kontakt-5
 
-[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-1989-4k.png)
+[![The 1989 turret with the net removed, showing Kontakt-5 and the NSVT](docs/images/pair-1989.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-1989-4k.png)
 
 ## X-ray view
 
@@ -85,6 +89,7 @@ Launch GHPC once, close it and edit `["T-72B 1985-1989"]` in `Bin/UserData/Melon
 | Default control | In game |
 | --- | --- |
 | `F`, then `Shift` | Cycle the main gun, coaxial PKT and roof NSVT, then open the selected sight. |
+| Main gun tracking (displaced mode) | With stabilization on and an eligible unguided round selected, range with the red ring. Keep the aiming chevron on the target manually. Range moves the graticule vertically. The gun leads in the direction of your pan. Lead decays when you stop. Lase again after Dump Lead, a manual range change or a weapon switch. |
 | Laser rangefinder and tracking (stabilized mode) | With stabilization on, lase and keep following the target using the main gun or coaxial PKT. GHPC updates horizontal lead as you traverse. Lase again after using Dump Lead, changing the range manually or switching weapons. Guided rounds and the roof NSVT are excluded. |
 | `C` with the main gun selected | Use the framed gunner's periscope. Both years have the 1A40 sight and night vision. Neither has thermal imaging. |
 | Smooth Aim with the NSVT selected | In commander or third-person view, hold the right mouse button and move the mouse. Release to look around. You can leave the unstabilized mount facing aft to clear your view. `Shift` opens the K-10T. The NSVT has a 50-round belt and 500 in reserve. |
@@ -93,7 +98,7 @@ Launch GHPC once, close it and edit `["T-72B 1985-1989"]` in `Bin/UserData/Melon
 
 ## Seasonal camouflage
 
-[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.7/docs/images/pair-winter-4k.png)
+[![Both T-72Bs on the winter range with snow nets and patchy whitewash](docs/images/pair-winter.png)](https://raw.githubusercontent.com/kare984/GHPC-T-72B-1985-1989/v0.2.8/docs/images/pair-winter-4k.png)
 
 Winter whitewash leaves the base paint visible. The net panels follow each hull and turret, with cutouts for the hatches, ejection port and left rear exhaust. They hide in X-ray view.
 

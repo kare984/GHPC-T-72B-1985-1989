@@ -1,6 +1,16 @@
 # T-72B 1985 / 1989
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.7](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.7)
+[English](README.md) · [简体中文](README.zh-CN.md) · [v0.2.8](https://github.com/kare984/GHPC-T-72B-1985-1989/releases/tag/v0.2.8)
+
+## v0.2.8
+
+- 两款 T-72B 的扰动式 1A40 炮镜补回红色测距圈。测距前先用圈心对准目标。射击分划随距离移动，红圈始终指示本车的激光方向。
+- 测距后红圈短暂变暗，仍保留轮廓，待测距灯恢复后重新点亮。稳相式显示和火控选项保持原样。
+- 扰动式下用主炮成功测距后，继续手动跟踪，主炮自动拉水平提前量。白光和微光镜里的分划都不左右移动。
+
+- Both T-72B models now show the small red laser ring in the 1A40 sight when using displaced fire control. Centre the ring on the target before ranging. It follows each vehicle’s own rangefinder while the black aiming marks move with range.
+- A dim outline stays visible while the laser lamp resets. The stabilized mode and the existing fire control setting are unchanged.
+- In displaced mode, lase with the main gun and keep tracking manually. The gun takes horizontal lead while the graticule stays horizontally fixed in both day and night sights.
 
 ## v0.2.7
 

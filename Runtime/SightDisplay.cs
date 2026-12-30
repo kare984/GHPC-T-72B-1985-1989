@@ -18,6 +18,7 @@ namespace T72B1985Mod
         readonly static Color32 Illuminated = new Color32(255, 74, 43, 250);
         readonly static Color32 Unlit = new Color32(23, 24, 22, 220);
         SightLayer fixedMarks, graticule, drum, aperture;
+        RangeMark marker;
         int width, height;
         bool prior22, tracking;
         float scale, range, velocity;
@@ -159,12 +160,19 @@ namespace T72B1985Mod
             fixedMarks = Layer("1A40 fixed");
             graticule = Layer("1A40 graticule");
             drum = Layer("1A40 drum");
+            var laser = new GameObject("1A40 rangefinder", typeof(RectTransform), typeof(CanvasRenderer)) { layer = 5 };
+            laser.transform.SetParent(top.transform, false);
+            marker = laser.AddComponent<RangeMark>();
+            marker.raycastTarget = false;
+            laser.SetActive(false);
             aperture = Layer("1A40 eyepiece");
             width = -1;
         }
 
-        internal void Show(float fov, float value, bool use22, bool lit, AmmoType displacedAmmo)
+        internal void Show(Camera camera, float value, bool use22, bool lit, AmmoType displacedAmmo,
+                           Transform emitter, bool ready)
         {
+            float fov = camera.fieldOfView;
             if (Screen.width <= 0 || Screen.height <= 0 || fov <= 0f)
             {
                 Hide();
@@ -211,6 +219,10 @@ namespace T72B1985Mod
                     shift = 1000f * s * Mathf.Tan(Mathf.Deg2Rad * angle);
             }
             graticule.rectTransform.anchoredPosition = Vector2.down * shift;
+            // Project a direction, as GHPC does for LasePoint. Every vehicle
+            // receives its own offset at spawn. Neither range nor ammunition
+            // should move the mark along with the ballistic scale.
+            marker.Track(emitter ? camera.transform.InverseTransformDirection(emitter.forward) : Vector3.zero, s, ready);
             if (drum.gameObject.activeSelf != (value <= DrumMaxRange))
                 drum.gameObject.SetActive(value <= DrumMaxRange);
             drum.rectTransform.localRotation = Quaternion.Euler(0, 0, -DrumAngle(range, use22));

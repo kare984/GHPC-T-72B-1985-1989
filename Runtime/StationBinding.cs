@@ -27,8 +27,7 @@ namespace T72B1985Mod
             if (method == null)
                 throw new MissingMethodException("WeaponSystem.Fire");
             harmony.Patch(method, prefix: new HarmonyMethod(typeof(StationBinding), nameof(PrepareFire)));
-            if (!PairPreferences.StockFireControl)
-                GunnerView.Install(harmony);
+            GunnerView.Install(harmony);
             ScopeRendering.Install(harmony);
             installed = true;
         }
@@ -80,6 +79,7 @@ namespace T72B1985Mod
         readonly UnityEngine.Rendering.ShadowCastingMode bezelShadows;
         readonly FireControlSystem fcs;
         readonly PostMeshComp[] original;
+        readonly ReticleMesh rangeLamp;
         readonly bool[] enabled;
         readonly float savedFov;
         readonly float[] savedSteps;
@@ -151,6 +151,15 @@ namespace T72B1985Mod
             if (!day)
                 return;
             fcs = day.GetComponent<FireControlSystem>();
+            // Leave the original optic active. GHPC still updates its ready
+            // lamp while the replacement drawing suppresses the old post pass.
+            foreach (var reticle in day.GetComponentsInChildren<ReticleMesh>(true))
+            {
+                reticle.GetLight(ReticleTree.Light.Type.LaserReady, out var level);
+                if (float.IsNaN(level)) continue;
+                rangeLamp = reticle;
+                break;
+            }
             var passes = new List<PostMeshComp>(day.GetComponentsInChildren<PostMeshComp>(true));
             if (night)
                 foreach (var pass in night.GetComponentsInChildren<PostMeshComp>(true))
@@ -224,7 +233,7 @@ namespace T72B1985Mod
             if (!gunsBound && Time.unscaledTime >= retryAt)
                 FindWeapons();
             Align();
-            if (!PairPreferences.StockFireControl && view == null && gunsBound && fcs && owner.WeaponsManager && owner.WeaponsManager.Weapons != null)
+            if (view == null && gunsBound && fcs && owner.WeaponsManager && owner.WeaponsManager.Weapons != null)
                 view = new GunnerView(owner, day, fcs, gun, pkt);
             view?.Step();
             if (Bezel && window && window.IsActive)
@@ -263,8 +272,13 @@ namespace T72B1985Mod
             var name = ammo != null ? ammo.Name : null;
             bool displaced = PairPreferences.StockFireControl;
             float distance = !fcs ? 0f : !displaced ? fcs.CurrentRange : fcs.ForceReticleToZeroRange ? 0f : fcs.ReportedRange;
-            sight.Show(cam.fieldOfView, distance, name != null && name.IndexOf("3BM22", StringComparison.OrdinalIgnoreCase) >= 0,
-                (eye == night ? nightLight : illumination).Read(eye), displaced ? ammo : null);
+            var emitter = displaced && fcs && fcs.MaxLaserRange > 0f &&
+                (!fcs.LaserComponent || !fcs.LaserComponent.IsDestroyed) ? fcs.LaserOrigin : null;
+            float lamp = 1f;
+            if (emitter && rangeLamp)
+                rangeLamp.GetLight(ReticleTree.Light.Type.LaserReady, out lamp);
+            sight.Show(cam, distance, name != null && name.IndexOf("3BM22", StringComparison.OrdinalIgnoreCase) >= 0,
+                (eye == night ? nightLight : illumination).Read(eye), displaced ? ammo : null, emitter, !(lamp <= 0f));
         }
 
         internal void Suspend()

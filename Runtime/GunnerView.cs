@@ -19,6 +19,7 @@ namespace T72B1985Mod
         readonly Dictionary<AmmoType, BallisticComputer> tables = new Dictionary<AmmoType, BallisticComputer>();
         float density, temperature;
         readonly Vehicle owner;
+        readonly bool displaced = PairPreferences.StockFireControl;
         readonly WeaponSystem gun, pkt;
         readonly FireControlSystem fcs;
         readonly CameraSlot day, night;
@@ -71,7 +72,11 @@ namespace T72B1985Mod
 
         internal static void Install(HarmonyLib.Harmony harmony)
         {
-            harmony.Patch(AccessTools.Method(typeof(FireControlSystem), "CompensatedWeaponVector", new[] { typeof(bool) }), postfix: new HarmonyMethod(typeof(GunnerView), nameof(CorrectVector)));
+            if (!PairPreferences.StockFireControl)
+                harmony.Patch(AccessTools.Method(typeof(FireControlSystem), "CompensatedWeaponVector", new[] { typeof(bool) }), postfix: new HarmonyMethod(typeof(GunnerView), nameof(CorrectVector)));
+            else
+                harmony.Patch(AccessTools.Method(typeof(FireControlSystem), "LateUpdate"),
+                    postfix: new HarmonyMethod(typeof(GunnerView), nameof(FollowGun)));
             harmony.Patch(AccessTools.Method(typeof(FireControlSystem), nameof(FireControlSystem.NotifyManualRangeAdjust)),
                 postfix: new HarmonyMethod(typeof(GunnerView), nameof(ManualRange)));
             var sample = AccessTools.Method(typeof(FireControlSystem), "doTrackingUpdate", System.Type.EmptyTypes);
@@ -98,6 +103,8 @@ namespace T72B1985Mod
             this.gun = gun;
             this.pkt = pkt;
             night = day.LinkedNightSight;
+            if (displaced)
+                return;
             foreach (var item in owner.WeaponsManager.Weapons)
                 if (item != null && item.Weapon == pkt && item.FCS == fcs)
                 {
@@ -209,7 +216,8 @@ namespace T72B1985Mod
             // DumpLead() also toggles Delta-D. Keep that action for the player.
             tracking(fcs) = false;
             fcs.ZeroOutLead();
-            fcs.SuperleadWeapon = false;
+            if (!displaced)
+                fcs.SuperleadWeapon = false;
         }
 
         static void ManualRange(FireControlSystem __instance)
@@ -240,6 +248,16 @@ namespace T72B1985Mod
             // The short-range sight alignment below 20 m is independent of
             // GHPC's range validity. Keep tracking at any accepted distance.
             bool lead = eligible && !fcs.RangeInvalid && fcs.CurrentRange > 0f && tracking(fcs);
+            // The lateral-only path uses the mount goal in FollowGun.
+            if (displaced)
+            {
+                if (!eligible || fcs.RangeInvalid)
+                {
+                    if (tracking(fcs))
+                        ClearTracking();
+                }
+                return reset;
+            }
             if (lead == fcs.SuperleadWeapon)
                 return reset;
             fcs.SuperleadWeapon = lead;
@@ -253,12 +271,100 @@ namespace T72B1985Mod
             trackingSession = false;
             trackedAmmo = null;
             fcs.ZeroOutLead();
-            fcs.SuperleadWeapon = wasLeading;
+            if (!displaced)
+                fcs.SuperleadWeapon = wasLeading;
             fcs.DynamicLead = wasDynamic;
             fcs.RecordTraverseRateBuffer = wasRecording;
             fcs.InertialCompensation = wasInertial;
             horizontal(fcs) = wasHorizontal;
             tracking(fcs) = wasTracking;
+        }
+
+        // The LaserFired event runs before GHPC accepts/rejects the new
+        // range. Only EngageLead on a hit may arm the next sample window.
+        void BeginLase()
+        {
+            if (trackingSession)
+            {
+                FollowNightSight();
+                tracking(fcs) = false;
+            }
+        }
+
+        bool CanDisplace()
+        {
+            return fcs.StabsActive && fcs.CurrentStabMode == StabilizationMode.Vector &&
+                !fcs.FcsFault && !fcs.SuperleadWeapon && !fcs.SuperelevateWeapon && fcs.CurrentWeaponSystem == weapon &&
+                weapon.CurrentAmmoType == fcs.CurrentAmmoType && fcs.LaserOrigin && fcs.MaxLaserRange > 0f &&
+                (!fcs.LaserComponent || !fcs.LaserComponent.IsDestroyed);
+        }
+
+        bool holding, priorWeaponControl;
+
+        // On this donor SuperelevateWeapon would also add drop to the gun,
+        // duplicating the moving vertical scale. Drive just the native
+        // horizontal mount goal after GHPC samples manual tracking. Keep the
+        // sight vector, fire gate, laser origin and stabilizer limits intact.
+        static void FollowGun(FireControlSystem __instance)
+        {
+            var view = active;
+            if (view != null && view.displaced && view.fcs == __instance)
+                view.ApplyTraverse();
+        }
+
+        // The stock emitter is a child of the day slot. Its optic stops
+        // updating when the player switches to the intensifier. Keep that
+        // parent on the active sight line so both the real ray and the ring
+        // retain the original per-vehicle zero. Never move the emitter itself.
+        void FollowNightSight()
+        {
+            if (holding && night && day && CameraSlot.ActiveInstance == night &&
+                fcs.LaserOrigin && fcs.LaserOrigin.parent == day.transform)
+                day.transform.rotation = night.transform.rotation;
+        }
+
+        void ApplyTraverse()
+        {
+            var player = PlayerInput.Instance;
+            if (!player || player.CurrentPlayerUnit != owner || player.CurrentPlayerWeapon?.Weapon != gun ||
+                AarController.InAar || !trackingSession || !weapon || weapon != gun || !CanDisplace() ||
+                !fcs.RecordTraverseRateBuffer || !tracking(fcs) || fcs.RangeInvalid ||
+                fcs.IsInManualMode || !(fcs.CurrentRange > 0f) || !fcs.DynamicLead ||
+                fcs.CurrentAmmoType == null || fcs.CurrentAmmoType != trackedAmmo)
+            {
+                ReleaseTraverse();
+                return;
+            }
+            if (Time.deltaTime <= 0f)
+                return;
+            if (!holding)
+            {
+                holding = true;
+                priorWeaponControl = fcs.WeaponAuthoritative;
+                fcs.WeaponAuthoritative = false;
+                daytime?.Enable(true);
+                nighttime?.Enable(true);
+            }
+
+            Vector3 aim = fcs.DistanceVectorToImpactPoint(true);
+            if (aim.sqrMagnitude > 0f && !float.IsInfinity(aim.sqrMagnitude))
+            {
+                foreach (var mount in fcs.Mounts)
+                    if (mount != null)
+                        mount.SetAimVector(aim, true, true);
+            }
+        }
+
+        void ReleaseTraverse()
+        {
+            if (!holding)
+                return;
+            holding = false;
+            fcs.WeaponAuthoritative = priorWeaponControl;
+            daytime?.Enable(false);
+            nighttime?.Enable(false);
+            if (!fcs.FcsFault && fcs.StabsActive && fcs.CurrentStabMode == StabilizationMode.Vector)
+                fcs.AdjustAimByDegrees(0f, 0f, true);
         }
 
         internal void Step()
@@ -268,6 +374,30 @@ namespace T72B1985Mod
             if (!fcs || !next || (next != gun && next != pkt) || AarController.InAar)
             {
                 Suspend();
+                return;
+            }
+
+            if (displaced)
+            {
+                if (active != this)
+                {
+                    active?.Suspend();
+                    active = this;
+                    BeginTracking();
+                    fcs.LaserFired += BeginLase;
+                }
+                if (daytime == null && day.PairedOptic)
+                    daytime = new OpticSetup(day);
+                if (nighttime == null && night && night.PairedOptic)
+                    nighttime = new OpticSetup(night);
+                bool selection = weapon != next;
+                weapon = next;
+                if (selection && trackingSession)
+                    ClearTracking();
+                UpdateTracking(next, next == gun && CanDisplace());
+                if (holding && (!trackingSession || !tracking(fcs) || !fcs.RecordTraverseRateBuffer))
+                    ReleaseTraverse();
+                FollowNightSight();
                 return;
             }
 
@@ -332,14 +462,24 @@ namespace T72B1985Mod
             active = null;
             pupil = null;
             weapon = null;
+            if (displaced && fcs)
+                ReleaseTraverse();
             if (coax != null)
                 coax.ExcludeFromFcsUpdates = priorExclusion;
-            daytime?.Enable(false);
-            nighttime?.Enable(false);
+            if (!displaced)
+            {
+                daytime?.Enable(false);
+                nighttime?.Enable(false);
+            }
             daytime = nighttime = null;
             if (!fcs)
                 return;
             EndTracking();
+            if (displaced)
+            {
+                fcs.LaserFired -= BeginLase;
+                return;
+            }
             fcs.LaserFired -= AlignLaser;
             if (fcs.LaserOrigin == rangefinder)
                 fcs.LaserOrigin = originalLaser;
